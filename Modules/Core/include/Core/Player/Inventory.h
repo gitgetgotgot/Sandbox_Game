@@ -1,5 +1,6 @@
 #pragma once
-#include <Core/System/Craft.h>
+#include "Core/System/Craft.h"
+#include "Core/Player/SlotType.h"
 #include <Resources/ResourceData.h>
 #include <glm/ext/vector_float2.hpp>
 
@@ -16,52 +17,49 @@ struct DynamicSlot {
 
 class Inventory {
 public:
+	static Inventory& Instance() {
+		static Inventory i;
+		return i;
+	}
 	void init();
 	void toggle_inventory();
 	void update();
 	
-	bool place_item(uint16_t item_id, uint16_t& amount);
+	void show_tooltip(uint32_t slot_index);
+	void hide_tooltip();
+
+	// returns true if specified <Amount> of this <Item> was placed in inventory
+	bool place_item(uint16_t item_id, uint16_t amount);
 	void craft_item();
 	void spend_active_item();
-	void process_slot_LB_click(uint32_t slot_id, Engine::Resource::InventorySlot* slots_ptr);
-	void process_slot_RB_click(uint32_t slot_id, Engine::Resource::InventorySlot* slots_ptr);
+	void on_slot_MLB_down(uint16_t slot_index, SlotType slot_type);
+	void on_slot_MRB_down(uint16_t slot_index, SlotType slot_type);
 
 	uint16_t get_active_item_id() const;
 	void open_chest(Engine::Resource::InventorySlot* chest_slots_ptr);
-	void update_dynamic_craft_slots();
-	void update_dynamic_craft_slots_items();
 	void update_crafts();
-	Engine::Core::Craft::CraftableItem& get_craft_item(uint32_t index);
+	Engine::Core::Craft::CraftableItem& get_craft_item(uint32_t craft_index);
 
 	bool is_open = false;
 	bool has_open_chest = false;
-	bool tooltip_is_visible = false;
-	bool should_update_base_items = true;
-	bool should_update_chest_items = false;
-	uint8_t current_active_hotbar_slot = 0;
 
-	static const uint32_t INVENTORY_SIZE = 74;
+	static const uint32_t INVENTORY_SIZE = 50;
 	static const uint32_t INVENTORY_MAIN_SIZE = 50;
 	static const uint32_t INVENTORY_CHEST_SIZE = 40;
 	static const uint16_t MAX_STACK_COUNT = 9999;
 
-	Engine::Resource::InventorySlot items[INVENTORY_SIZE];
+	Engine::Resource::InventorySlot items[INVENTORY_SIZE] = {};
 	Engine::Resource::InventorySlot cursor_item;
 	Engine::Resource::InventorySlot* active_chest_items_ptr = nullptr;
-	TooltipData tooltipData;
-
-	DynamicSlot craft_slots[6];
-	bool craft_slots_move = false;
 
 	uint32_t current_crafts_available = 160;
 	int current_craftable_item_index = 0;
-
-	uint32_t current_player_flags = 0;
-	uint32_t prev_player_flags = 0;
 private:
 	static const uint8_t hotbar_max_slot = 9;
-	//stores the index of the last slot where the object was taken with mouse (puts it back if leaving inventory with currently taken object)
-	uint32_t index_of_last_slot_picked = 0;
+	uint8_t current_active_hotbar_slot = 0;
+	uint32_t index_of_last_slot_used = 0;
+
+	/*
 	bool can_scroll_craft_slots = false;
 	bool should_update_available_crafts = false;
 	bool helper_slots_are_visible = false;
@@ -78,4 +76,5 @@ private:
 	float craft_lb_hold_time = 0.0f;
 	float craft_lb_hold_delta_time = 0.5f;
 	bool crafting_with_lb_hold = false;
+	*/
 };

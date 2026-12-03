@@ -1,8 +1,9 @@
 #pragma once
 #include <filesystem>
 #include <unordered_map>
+#include <vector>
 #include <UI/Canvas.h>
-#include <UI/ScrollView.h>
+#include <UI/Widgets/ScrollView.h>
 #include <Audio/AudioSource.h>
 
 struct SaveData {
@@ -39,13 +40,16 @@ public:
 	// this method used in world creator
 	void load_save(const std::string& save_name);
 	Engine::UI::UI_Obj_Ptr add_UI_save_element(SaveElement& save);
-	bool world_save_exists(std::string& save_name);
+	bool world_save_exists(const std::string& save_name);
+	void destroy_save_element(const std::string& save_name);
 private:
 	SavesPage() = default;
 	~SavesPage() = default;
 	Engine::UI::UI_Canvas_Ptr canvas;
 	Engine::UI::UI_Component_Ptr<Engine::UI::ScrollView> saves_view;
-	Engine::UI::UI_Obj_Ptr saves_content;
+	Engine::UI::UI_Component_Ptr<Engine::UI::ContentLayout> saves_content_layout;
+	Engine::UI::UI_Obj_Ptr saves_content_obj;
 	Engine::Audio::AudioSource button_click_sound;
 	std::unordered_map<std::string, SaveElement> saves;
+	std::vector<std::string> deleted_saves;
 };

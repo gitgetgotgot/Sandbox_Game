@@ -42,13 +42,11 @@ bool ResourceLoader::load_minimal_core_resources() {
 	Engine::Resource::EffectsManager::Instance().setup();
 	Engine::Object::ObjectManager::Instance().setup();
 
-	std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Base Resources loading started\n");
 	bool ok = true;
 	if (ok) ok = load_base_fonts();
 	if (ok) ok = load_base_textures();
 	if (ok) ok = load_base_sprites();
 	if (ok) ok = load_base_audio();
-	std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Base Resources loading finished\n\n");
 	return ok;
 }
 
@@ -57,7 +55,6 @@ void ResourceLoader::start_resources_loading() {
 	can_load_next_batch = false;
 	should_load_textures = true;
 	resource_loader = std::make_unique<std::thread>(&ResourceLoader::ResourcesLoader, this);
-	std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Game Resources loading started\n");
 }
 
 void ResourceLoader::load_resources_from_queue() {
@@ -73,7 +70,6 @@ void ResourceLoader::load_resources_from_queue() {
 void ResourceLoader::stop_resources_loading() {
 	resource_loader->join();
 	resource_loader.reset();
-	std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Game resources loading finished\n\n");
 }
 
 ResourceLoader::LoadStatus ResourceLoader::get_loading_status() {
@@ -93,31 +89,72 @@ void ResourceLoader::ResourcesLoader() {
 	bool ok = true;
 
 	ok = Load_mods();
-	//if (ok) ok = Load_libraries();
+	if (ok) std::print("{} ({}/{})\n", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Mods are loaded", 1U, 1U);
+
+	if (ok) {
+		//ok = Load_libraries();
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Libs are loaded\n");
+	}
 
 	// LOAD ORDER IS IMPORTANT (each category is loaded from base files first and then from all mods)
 	// textures are loaded in queue and through main thread, sprites and audio are loaded using resources mutex
 	// all other resources are loaded as usual
-	if (ok) ok = Load_textures();
+	if (ok) {
+		ok = Load_textures();
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Textures are loaded\n");
+	}
 	Register_textures_as_sprites();
-	if (ok) ok = Load_resources(ResourceType::R_SPRITE, "Resources/data/sprites_data", true);
-	if (ok) ok = Load_resources(ResourceType::R_AUDIO, "Resources/data/audio_data", true);
-	if (ok) ok = Load_resources(ResourceType::R_LIGHT, "Resources/data/lights_data", true);
-	if (ok) ok = Load_resources(ResourceType::R_PARTICLE, "Resources/data/particles_data", true);
-	if (ok) ok = Load_resources(ResourceType::R_EFFECT, "Resources/data/effects_data", true);
-	if (ok) ok = Load_resources(ResourceType::R_OBJECT, "Resources/data/objects_data", true);
-	if (ok) ok = Load_resources(ResourceType::R_CRAFT, "Resources/data/crafts_data", true);
-	if (ok) ok = Load_resources(ResourceType::R_ANIM_CLIP, "Resources/data/anim_data/clips", true);
-	if (ok) ok = Load_resources(ResourceType::R_ANIMATOR, "Resources/data/anim_data/animators", true);
-	if (ok) ok = Load_resources(ResourceType::R_ENTITY, "Resources/data/entity_data", true);
+	if (ok) {
+		ok = Load_resources(ResourceType::R_SPRITE, "Resources/data/sprites_data", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Sprites are loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_AUDIO, "Resources/data/audio_data", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Audio is loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_LIGHT, "Resources/data/lights_data", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Lights are loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_PARTICLE, "Resources/data/particles_data", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Particles are loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_EFFECT, "Resources/data/effects_data", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Effects are loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_OBJECT, "Resources/data/objects_data", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Objects are loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_CRAFT, "Resources/data/crafts_data", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Crafts are loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_ANIM_CLIP, "Resources/data/anim_data/clips", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Animation Clips are loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_ANIMATOR, "Resources/data/anim_data/animators", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Animators are loaded\n");
+	}
+	if (ok) {
+		ok = Load_resources(ResourceType::R_ENTITY, "Resources/data/entity_data", true);
+		if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Entities are loaded\n");
+	}
 	
 	if (ok) ok = Resolve_objects_dependencies();
 	if (ok) ok = Resolve_entities_dependencies();
+	if (ok) std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Dependencies are resolved\n");
 
 	if (ok) {
+		std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: All resources are ready\n");
 		load_status = LoadStatus::LOAD_READY;
 	}
 	else {
+		std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Resources loading failed\n");
 		load_status = LoadStatus::LOAD_FAILED;
 	}
 }
@@ -153,12 +190,11 @@ bool ResourceLoader::load_base_fonts() {
 		Engine::Util::Logger::Log("Couldn't load base font");
 		return false;
 	}
-	std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Base font loaded\n");
 	return true;
 }
 bool ResourceLoader::load_base_textures() {
 	std::string textures[] = {
-		"White", "Gradient", "Gradient2", "UI_Button32p", "UI_Button64p", "UI_Button64p1", "UI_Button64p2",
+		"White", "UnknownItem", "Gradient", "Gradient2", "UI_Button32p", "UI_Button64p", "UI_Button64p1", "UI_Button64p2",
 		"UI_Frame0", "UI_Frame1", "UI_StoneWall", "UI_ButtonPlay", "UI_ButtonDelete", "UI_ButtonInfo"
 	};
 	for (auto& tex_name : textures) {
@@ -174,7 +210,6 @@ bool ResourceLoader::load_base_textures() {
 			return false;
 		}
 	}
-	std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Base textures loaded\n");
 	return true;
 }
 bool ResourceLoader::load_base_sprites() {
@@ -188,7 +223,6 @@ bool ResourceLoader::load_base_sprites() {
 		Engine::Util::Logger::Log("Couldn't load base sprites");
 		return false;
 	}
-	std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Base sprites loaded\n");
 	return true;
 }
 bool ResourceLoader::load_base_audio() {
@@ -201,7 +235,6 @@ bool ResourceLoader::load_base_audio() {
 		Engine::Util::Logger::Log("Couldn't load base audio");
 		return false;
 	}
-	std::print("{}", "[" + DeviceContext::get_current_system_time() + "] ResourceLoader: Base audio loaded\n");
 	return true;
 }
 

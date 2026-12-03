@@ -1,7 +1,7 @@
 #pragma once
 #include "UI/UI_Comp_Ptr.h"
-#include "UI/SDF_Text.h"
-#include "UI/Image.h"
+#include "UI/Widgets/SDF_Text.h"
+#include "UI/Widgets/Image.h"
 #include <Utility/CallbackWrapper.h>
 
 namespace Engine::UI {

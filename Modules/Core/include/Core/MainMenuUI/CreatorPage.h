@@ -1,7 +1,7 @@
 #pragma once
 #include <UI/Canvas.h>
-#include <UI/Button.h>
-#include <UI/InputField.h>
+#include <UI/Widgets/Button.h>
+#include <UI/Widgets/InputField.h>
 #include <Audio/AudioSource.h>
 
 class CreatorPage {

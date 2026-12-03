@@ -16,8 +16,11 @@ namespace Engine::UI {
 			TEXT_TRANSFORM = 1 << 0,
 			TEXT_COLOR = 1 << 1
 		};
-		enum TextVertAlign : uint8_t { Bottom_Align, Middle_Align, Top_Align };
-		enum TextHorizAlign : uint8_t { Left_Align, Center_Align, Right_Align };
+		enum TextAlign : uint8_t {
+			BottomLeft = 0b00'100'100, BottomCenter = 0b00'100'010, BottomRight = 0b00'100'001,
+			MiddleLeft = 0b00'010'100, MiddleCenter = 0b00'010'010, MiddleRight = 0b00'010'001,
+			TopLeft	   = 0b00'001'100, TopCenter	= 0b00'001'010, TopRight	= 0b00'001'001
+		};
 
 		SDF_Text() = default;
 		SDF_Text(uint32_t object_id) :
@@ -32,17 +35,16 @@ namespace Engine::UI {
 		void set_text(const char* text);
 		void set_text_height(float height);
 		void set_color(float r, float g, float b, float a);
-		void set_color(glm::vec4 color);
-		void set_alignment(TextHorizAlign horiz, TextVertAlign vert);
+		void set_color(const glm::vec4& color);
+		void set_alignment(TextAlign alignment);
 		void force_update();
 
 		std::string text{};
 		glm::vec4 color{ 1.0f };
 		float text_height = 0.1f;
-		TextVertAlign align_vertical = TextVertAlign::Middle_Align;
-		TextHorizAlign align_horizontal = TextHorizAlign::Left_Align;
-		uint16_t text_font_id = 0; //default font is 0
+		TextAlign alignment = TextAlign::MiddleLeft;
 		bool adaptive_widget_height = false; //changes widget height if text total height is bigger (for proper widget height in containers)
+		uint16_t text_font_id = 0; //default font is 0
 	private:
 		std::vector<UI_Text_Vertex2f> text_vertices;
 		void add_char_to_text(const char c, uint32_t pos);

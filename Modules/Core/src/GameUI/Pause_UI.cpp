@@ -1,8 +1,8 @@
 #include "Core/GameUI/Pause_UI.h"
 #include "Core/GameUI/GameUIController.h"
 #include <UI/UI_Creator.h>
-#include <UI/SDF_Text.h>
-#include <UI/Button.h>
+#include <UI/Widgets/SDF_Text.h>
+#include <UI/Widgets/Button.h>
 #include <Resources/Sprite.h>
 #include <DeviceSystem/DeviceContext.h>
 
@@ -28,9 +28,8 @@ void Pause_UI::setup() {
 	);
 
 	auto pause_label = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(0.7f, 0.1f), glm::vec2(0.0f, 0.18f), "Menu", glm::vec4(1.0f), 0.08f
+		glm::vec2(0.7f, 0.1f), glm::vec2(0.0f, 0.18f), "Menu", 0.08f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::MiddleCenter
 	);
-	pause_label->get_component<Engine::UI::SDF_Text>()->set_alignment(Engine::UI::SDF_Text::TextHorizAlign::Center_Align, Engine::UI::SDF_Text::TextVertAlign::Middle_Align);
 
 	auto button_continue = Engine::UI::UI_Creator::create_button_image(
 		glm::vec2(0.7f, 0.1f), glm::vec2(0.0f, 0.06f), true, button64_id,

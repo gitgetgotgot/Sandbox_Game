@@ -1,8 +1,10 @@
 #pragma once
 #include <UI/Canvas.h>
-#include <UI/InputField.h>
-#include <UI/SDF_Text.h>
-#include <UI/Image.h>
+#include <UI/Widgets/InputField.h>
+#include <UI/Widgets/SDF_Text.h>
+#include <UI/Widgets/Image.h>
+#include <UI/Widgets/ScrollView.h>
+#include <Utility/TextBufferBuilder.h>
 
 class HUD_UI {
 public:
@@ -14,14 +16,59 @@ public:
 	void enable(bool state);
 	void setup();
 	void enable_console(bool state);
+	bool console_enabled();
+	void execute_console_command();
+	void change_selected_item_pos(uint8_t slot, uint32_t object_id);
+	void update_slot_item(uint8_t slot, uint32_t object_id, uint16_t object_amount);
+	void update_HP(uint32_t new_value, uint32_t max_value);
+	void update_MANA(uint32_t new_value, uint32_t max_value);
 private:
 	HUD_UI() = default;
 	~HUD_UI() = default;
+	void setup_hotbar();
+	void setup_stats();
+	void setup_console();
+	void setup_logs_view();
+
+	Engine::Util::TextBufferBuilder text_builder;
 
 	Engine::UI::UI_Canvas_Ptr canvas;
-	Engine::UI::UI_Component_Ptr<Engine::UI::Image> hotbar_slot_item[10];
-	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> hotbar_text[10];
+
+	// Hotbar objects
+	static constexpr uint32_t hotbar_items_size = 10;
+	static constexpr float slot_regular_size = 0.12f;
+	static constexpr float slot_selected_size = 0.15f;
+	static constexpr float slot_item_regular_size = 0.09f;
+	static constexpr float slot_item_selected_size = 0.1125f;
+	Engine::UI::UI_Obj_Ptr hotbar_slots[hotbar_items_size] = {};
+	Engine::UI::UI_Obj_Ptr hotbar_items[hotbar_items_size] = {};
+	Engine::UI::UI_Component_Ptr<Engine::UI::Image> hotbar_slot_imgs[hotbar_items_size] = {};
+	Engine::UI::UI_Component_Ptr<Engine::UI::Image> hotbar_item_imgs[hotbar_items_size] = {};
+	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> hotbar_items_text[hotbar_items_size] = {};
 	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> active_item_hint_text;
+
+	// Stats objects
+	static constexpr uint32_t stats_icons_size = 10;
+	static constexpr float stat_icon_size = 0.06f;
+	Engine::UI::UI_Component_Ptr<Engine::UI::Image> HP_hearts[stats_icons_size] = {};
+	Engine::UI::UI_Component_Ptr<Engine::UI::Image> MANA_stars[stats_icons_size] = {};
+	uint32_t hp_full, hp_half, hp_empty;
+	uint32_t mana_full, mana_half, mana_empty;
+
+	// Console objects
 	Engine::UI::UI_Obj_Ptr console_obj;
-	Engine::UI::UI_Component_Ptr<Engine::UI::InputField> console_input_field;
+	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> console_text;
+
+	// Log objects
+	Engine::UI::UI_Component_Ptr<Engine::UI::ScrollView> logs_scroll_view;
+	Engine::UI::UI_Obj_Ptr logs_content;
+
+	uint32_t unknown_object_sprite_id = 0;
+	uint8_t active_hud_slot = 0;
+
+	bool hint_text_active = false;
+	float active_item_hint_time = 0.0f;
+	const float active_item_hint_show_time = 4.0f;
+	const float active_item_hint_fade_start_time = 1.0f;
+	const float active_item_hint_fade_time = active_item_hint_show_time - active_item_hint_fade_start_time;
 };

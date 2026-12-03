@@ -54,15 +54,17 @@ void Engine::UI::UI_Transform::add_child(UI_Transform& transform) {
 	transform.mark_dirty();
 }
 
-bool Engine::UI::UI_Transform::remove_child(UI_Transform& transform) {
+bool Engine::UI::UI_Transform::remove_child(const UI_Transform& transform) {
 	return remove_child(transform.object_id);
 }
 
-bool Engine::UI::UI_Transform::remove_child(uint32_t child_id) {
+bool Engine::UI::UI_Transform::remove_child(const uint32_t child_id) {
 	const size_t size = children.size();
 	for (size_t i = 0; i < size; ++i) {
 		if (children[i] == child_id) {
 			children.erase(children.begin() + i);
+			auto* child = UI_ObjectManager::Instance().get(parent_id);
+			if (child) child->transform.parent_id = 0;
 			return true;
 		}
 	}
@@ -89,7 +91,6 @@ void Engine::UI::UI_Transform::update_transform() {
 	if (parent_id != 0) {
 		UI_Transform& parent_tr = UI_ObjectManager::Instance().get(parent_id)->transform;
 		global_pos = parent_tr.global_pos + local_pos + parent_tr.size * ANCHOR_MULTIPLIERS[static_cast<size_t>(anchor)];
-		//global_pos = parent_tr.global_pos + local_pos;
 	}
 	else {
 		global_pos = local_pos + glm::vec2(DeviceContext::display.ratio * 2.0f, 2.0f) * ANCHOR_MULTIPLIERS[static_cast<size_t>(anchor)];

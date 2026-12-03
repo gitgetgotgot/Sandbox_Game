@@ -94,7 +94,7 @@ void WorldManager::_world_generator(const std::string& name, const World::WorldO
 	_save_world_data(name, width, height, world_slots, components);
 
 	delete[] world_slots;
-	std::this_thread::sleep_for(std::chrono::seconds(1));
+	//std::this_thread::sleep_for(std::chrono::seconds(1));
 	world_created = true;
 }
 
@@ -158,7 +158,7 @@ void WorldManager::_world_loader(const std::filesystem::path& save_file_path) {
 		}
 	}
 	switch_active_world(world_name);
-	std::this_thread::sleep_for(std::chrono::seconds(1));
+	//std::this_thread::sleep_for(std::chrono::seconds(1));
 	world_loaded = true;
 }
 
@@ -172,7 +172,7 @@ void WorldManager::_world_saver() {
 	// 2) delete world tiles data
 	active_world->uninit_tiles_buffer();
 
-	std::this_thread::sleep_for(std::chrono::seconds(1));
+	//std::this_thread::sleep_for(std::chrono::seconds(1));
 	world_saved = true;
 }
 
@@ -181,103 +181,6 @@ void WorldManager::_build_world_data(
 	WorldSlot* world_slots,
 	std::unordered_map<uint32_t, std::unique_ptr<Engine::Object::ObjectComponent>>& components
 ) {
-	// build simple flat world for now
-	/*
-	int biome_width = width / 10;
-	//generate flat surface with tiny waves
-	for (int i = 0; i < width; i++) {
-		int j = 0;
-		//int point = 891 + sin(0.1 * i) * 20;
-		int point = 899 + sin(i * 0.05) * 1;
-		for (; j < point; j++) {  //stone layer
-			world_slots[j * width + i].tile_id = 2;
-		}
-		while (j < point + 8) { //dirt layer
-			world_slots[j * width + i].tile_id = 3;
-			j++;
-		}
-		world_slots[j * width + i].tile_id = 4; //dirt with grass
-	}
-	//generate some kind of desert on either left or right side of the map
-	bool desertIsOnLeft = rand() % 2;
-	int left_biome_border, right_biome_border;
-	if (desertIsOnLeft) {
-		left_biome_border = width * 0.3 - 1;
-		right_biome_border = left_biome_border + biome_width;
-	}
-	else {
-		left_biome_border = width * 0.6 - 1;
-		right_biome_border = left_biome_border + biome_width;
-	}
-	float value = 0.f;
-	for (int i = left_biome_border; i < right_biome_border; i++) {
-		int point = 904 + sin(3.14159 * value / 180.) * 15;
-		for (int j = 600; j < point; j++) {
-			world_slots[j * width + i].tile_id = 5;
-		}
-		value += 180 / 420.f;
-	}
-	//generate oceans on both sides
-	left_biome_border = 0;
-	right_biome_border = left_biome_border + width * 0.05;
-	value = 180.f;
-	for (int i = left_biome_border; i < right_biome_border - 20; i++) { //place sand in a curve line and fill with water blocks on left side
-		int point = 829 + (cos(3.14159 * value / 180.) + 1) * 80;
-		int j = point - 40;
-		for (; j < point; j++) {  //place sand
-			world_slots[j * width + i].tile_id = 5;
-		}
-		while (j <= 905) {  //place water
-			world_slots[j * width + i].tile_id = 13;
-			j++;
-		}
-		while (j <= 907) {  //remove redundant blocks
-			if (world_slots[j * width + i].tile_id > 0) {
-				if (world_slots[j * width + i].tile_id != 5) {
-					world_slots[j * width + i].tile_id = 0;
-				}
-			}
-			j++;
-		}
-		value += 90 / 190.f;
-	}
-	for (int i = right_biome_border - 20; i < right_biome_border; i++) { //make straigh place for 20 blocks after the ocean
-		int point = 908;
-		for (int j = point - 40; j < point; j++) {
-			world_slots[j * width + i].tile_id = 5;
-		}
-	}
-	right_biome_border = width - 1;
-	left_biome_border = right_biome_border - width * 0.05;
-	value = 90.f;
-	for (int i = left_biome_border; i <= right_biome_border; i++) { //place sand in a curve line and fill with water blocks on right side
-		int point = 829 + (cos(3.14159 * value / 180.) + 1) * 80;
-		int j = point - 40;
-		for (; j < point; j++) {  //place sand
-			world_slots[j * width + i].tile_id = 5;
-		}
-		while (j <= 905) {  //place water
-			world_slots[j * width + i].tile_id = 13;
-			j++;
-		}
-		while (j <= 907) {  //remove redundant blocks
-			if (world_slots[j * width + i].tile_id > 0) {
-				if (world_slots[j * width + i].tile_id != 5) {
-					world_slots[j * width + i].tile_id = 0;
-				}
-			}
-			j++;
-		}
-		value += 90 / 190.f;
-	}
-	for (int i = left_biome_border - 20; i < left_biome_border; i++) { //make straigh place for 20 blocks after the ocean
-		int point = 908;
-		for (int j = point - 40; j < point; j++) {
-			world_slots[j * width + i].tile_id = 5;
-		}
-	}
-	*/
-
 	uint16_t stone_tile_id = Engine::Object::ObjectManager::Instance().get_object_id("Core:Stone").value();
 	uint16_t dirt_tile_id = Engine::Object::ObjectManager::Instance().get_object_id("Core:Dirt").value();
 	uint16_t grass_dirt_tile_id = Engine::Object::ObjectManager::Instance().get_object_id("Core:Grass Dirt").value();

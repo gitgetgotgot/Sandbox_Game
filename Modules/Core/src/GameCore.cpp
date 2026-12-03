@@ -5,6 +5,7 @@
 #include "Core/System/EntitySystem.h"
 #include "Core/MainMenuUI/MenuUIController.h"
 #include "Core/GameUI/GameUIController.h"
+#include "Core/Player/Inventory.h"
 
 #include <Rendering/RHI/Renderer.h>
 #include <UI/UI_System.h>
@@ -145,7 +146,6 @@ bool GameEngine::init_main_resources() {
 
 	if (ok) {
 		MenuUIController::Instance().init();
-		GameUIController::Instance().init();
 
 		DeviceContext::toggle_main_window(true);
 
@@ -174,9 +174,13 @@ void GameEngine::loading_update() {
 	// change update proc if resources are loaded
 	if (ResourceLoader::Instance().get_loading_status() != ResourceLoader::LOAD_NOT_READY) {
 		ResourceLoader::Instance().stop_resources_loading();
+
 		MenuUIController::Instance().stop_loading_resources();
 		MenuUIController::Instance().open_main_menu_page();
 		MenuUIController::Instance().load_mods();
+
+		GameUIController::Instance().init();
+
 		game_update_state = Game_State::inMainMenu;
 		update_proc = &GameEngine::gameplay_update;
 		if (ResourceLoader::Instance().get_loading_status() == ResourceLoader::LOAD_FAILED) {
@@ -199,6 +203,7 @@ void GameEngine::gameplay_update() {
 	case Game_State::inGame: {
 		GameUIController::Instance().update();
 		WorldManager::Instance().update();
+		Inventory::Instance().update();
 		game_render_state = Game_State::inGame;
 		break;
 	}

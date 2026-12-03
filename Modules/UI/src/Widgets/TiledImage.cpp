@@ -1,4 +1,4 @@
-#include "UI/TiledImage.h"
+#include "UI/Widgets/TiledImage.h"
 #include "UI/UI_ObjectManager.h"
 #include <Resources/Sprite.h>
 
@@ -54,7 +54,7 @@ void Engine::UI::TiledImage::set_sprite(uint32_t sprite_ID) {
 	dirty_mask |= TiledImageMask::TILED_IMAGE_SPRITE;
 }
 
-void Engine::UI::TiledImage::set_color(glm::vec4& color) {
+void Engine::UI::TiledImage::set_color(const glm::vec4& color) {
 	this->image_color = color;
 	mark_dirty();
 	dirty_mask |= TiledImageMask::TILED_IMAGE_COLOR;

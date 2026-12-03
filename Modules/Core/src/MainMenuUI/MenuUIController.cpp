@@ -6,6 +6,8 @@
 #include "Core/MainMenuUI/ModsPage.h"
 #include "Core/MainMenuUI/CreatorPage.h"
 
+#include "Core/GameUI/GameUIController.h"
+
 #include "Core/World/WorldManager.h"
 #include "Core/GameCore.h"
 
@@ -104,6 +106,7 @@ void MenuUIController::stop_world_loading() {
 	current_state = MainMenuState::in_MainMenu;
 	MainPage::Instance().hide_tooltip_world_load();
 	GameEngine::switch_update_state(GameEngine::Game_State::inGame);
+	GameUIController::Instance().toggle_HUD(true);
 }
 
 void MenuUIController::start_world_saving() {
@@ -111,6 +114,7 @@ void MenuUIController::start_world_saving() {
 	MainPage::Instance().enable(true);
 	MainPage::Instance().show_tooltip_world_save();
 	GameEngine::switch_update_state(GameEngine::Game_State::inMainMenu);
+	GameUIController::Instance().toggle_HUD(false);
 }
 void MenuUIController::stop_world_saving() {
 	MainMenuPage::Instance().enable(true);

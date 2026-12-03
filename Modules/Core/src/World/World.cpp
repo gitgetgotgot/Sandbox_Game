@@ -8,7 +8,7 @@
 #include <Resources/CoreTags.h>
 #include <Resources/Sprite.h>
 #include <Resources/TextureArrayMgr.h>
-#include <iostream>
+#include <format>
 
 World::~World() {
 	if (world_slots) {
@@ -31,8 +31,20 @@ void World::init_render_buffers() {
 	const uint32_t MAX_INDEX_AMOUNT = MAX_SQUARES * 6;
 
 	std::error_code ec;
-	std::filesystem::path vertex_shader_path = "Resources/shaders/GLSL/World/world_sprites.vert";
-	std::filesystem::path fragment_shader_path = "Resources/shaders/GLSL/World/world_sprites.frag";
+
+	std::string base_path;
+	std::string ext;
+	if (DeviceContext::graphics_API == DeviceContext::GraphicsAPI::OPEN_GL) {
+		base_path = "Resources/shaders/GLSL/Common";
+		ext = "";
+	}
+	else if (DeviceContext::graphics_API == DeviceContext::GraphicsAPI::VULKAN) {
+		base_path = "Resources/shaders/SPIRV/Common";
+		ext = ".spv";
+	}
+
+	std::filesystem::path vertex_shader_path = std::format("{}/World/world_sprites.vert{}", base_path, ext);
+	std::filesystem::path fragment_shader_path = std::format("{}/World/world_sprites.frag{}", base_path, ext);
 	shader = EG::Renderer::instance->create_ShaderHandle(vertex_shader_path, fragment_shader_path, ec);
 	if (ec) {
 		Engine::Util::Logger::Log("Failed to create World shader handle: " + ec.message());
@@ -71,7 +83,7 @@ void World::init_render_buffers() {
 		*shader, *vl,
 		EG::Pipeline::PipelinePrimitives::Triangle, EG::Pipeline::PipelineScissor::Dynamic,
 		EG::Pipeline::PipelineViewport::Dynamic, EG::Pipeline::PipelineBlendMode::Alpha,
-		EG::Pipeline::PipelineDepthMode::None, EG::Pipeline::PipelineCullMode::Back, ec
+		EG::Pipeline::PipelineDepthMode::None, EG::Pipeline::PipelineCullMode::None, ec
 	);
 
 	Engine::Resource::TextureArrayManager::Instance().bind_samplers_to_pipeline(*pipeline);
@@ -144,14 +156,12 @@ void World::update() {
 		if (main_camera.zoom > MAX_ZOOM) main_camera.zoom = MAX_ZOOM;
 		main_camera.set_ortho_projection(-DeviceContext::display.ratio, DeviceContext::display.ratio, -1.0f, 1.0f);
 		ub_data.projectionMatrix = main_camera.projectionMatrix;
-		std::cout << "camera zoom = " << main_camera.zoom << std::endl;
 	}
 	else if (DeviceContext::keyBoard.key_is_pressed(Key::KeyPageDown)) {
 		main_camera.zoom -= 0.2f;
 		if (main_camera.zoom < MIN_ZOOM) main_camera.zoom = MIN_ZOOM;
 		main_camera.set_ortho_projection(-DeviceContext::display.ratio, DeviceContext::display.ratio, -1.0f, 1.0f);
 		ub_data.projectionMatrix = main_camera.projectionMatrix;
-		std::cout << "camera zoom = " << main_camera.zoom << std::endl;
 	}
 
 	if (main_camera.pos.x < 0.0f) main_camera.pos.x = 0.0f;
@@ -453,11 +463,11 @@ void World::process_RB_click() {
 	Engine::Object::ObjectInfo* slot_info = Engine::Object::ObjectManager::Instance().get_object_info(slot->tile_id);
 	if (slot_info->objectType == Engine::Object::ObjectType::isMultiBlock) { //complex object -> can be interactable
 		if (slot_info->_has_tag(Engine::Resource::Tag::IS_CHEST)) {
-			std::cout << "Interacted with chest" << std::endl;
+			//std::cout << "Interacted with chest" << std::endl;
 			//main_player_ptr->inventory.open_chest(static_cast<Engine::Object::ChestComponent*>(object_components[slot_index].get())->chest_slots);
 		}
 		else if (slot_info->_has_tag(Engine::Resource::Tag::IS_DOOR)) {
-			std::cout << "Interacted with door" << std::endl;
+			//std::cout << "Interacted with door" << std::endl;
 		}
 	}
 }
@@ -471,7 +481,7 @@ bool World::place_tile(uint32_t world_x, uint32_t world_y, uint16_t tile_id) {
 		DeviceContext::mouse.world_x_pos < 0 ||
 		DeviceContext::mouse.world_y_pos < 0 ||
 		DeviceContext::mouse.world_x_pos >= width ||
-		DeviceContext::mouse.world_y_pos >= height) return;
+		DeviceContext::mouse.world_y_pos >= height) return false;
 	
 	WorldSlot& slot = world_slots[world_y * width + world_x];
 	if (slot.tile_id != 0) return false; //slot already has tile
@@ -553,14 +563,14 @@ bool World::destroy_tile(uint32_t world_x, uint32_t world_y) {
 		DeviceContext::mouse.world_x_pos < 0 ||
 		DeviceContext::mouse.world_y_pos < 0 ||
 		DeviceContext::mouse.world_x_pos >= width ||
-		DeviceContext::mouse.world_y_pos >= height) return;
+		DeviceContext::mouse.world_y_pos >= height) return false;
 	
 	uint32_t slot_index = world_y * width + world_x;
 	WorldSlot* slot = &world_slots[slot_index];
 	if (slot->tile_id == 0) return false; //slot already has no tile
 	
 	if (slot->tile_id == 1) { //complex object part -> get main part
-		std::cout << "Trying to destroy complex object part..." << std::endl;
+		//std::cout << "Trying to destroy complex object part..." << std::endl;
 		auto it = object_components.find(slot_index);
 		if (it == object_components.end()) return false; //this shouldn't happen, but ok
 		Engine::Object::ObjectComponent* comp = it->second.get();

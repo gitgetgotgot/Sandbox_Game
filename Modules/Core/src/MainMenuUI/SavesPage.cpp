@@ -1,8 +1,8 @@
 #include "Core/MainMenuUI/SavesPage.h"
 #include "Core/MainMenuUI/MenuUIController.h"
 #include "Core/World/WorldManager.h"
-#include <UI/ScrollView.h>
-#include <UI/Button.h>
+#include <UI/Widgets/ScrollView.h>
+#include <UI/Widgets/Button.h>
 #include <Resources/Sprite.h>
 #include <UI/UI_Creator.h>
 #include <UI/UI_ObjectManager.h>
@@ -19,10 +19,12 @@ void SaveElement::connect_with_UI_element(Engine::UI::UI_Obj_Ptr& ui_element) {
 
 void SaveElement::_delete_world_save() {
 	button_click_sound.play();
+	ui_element->destroy();
+	SavesPage::Instance().destroy_save_element(save_name);
 }
 
 void SaveElement::_save_world() {
-
+	// probably not needed
 }
 
 void SaveElement::_load_world_save() {
@@ -32,7 +34,15 @@ void SaveElement::_load_world_save() {
 }
 
 void SavesPage::update() {
-	
+	if (deleted_saves.empty()) return;
+
+	for (const auto& save_name : deleted_saves) {
+		if (auto it = saves.find(save_name); it != saves.end()) {
+			saves.erase(it);
+		}
+	}
+
+	deleted_saves.clear();
 }
 
 void SavesPage::enable(bool state) {
@@ -67,9 +77,8 @@ void SavesPage::setup_page() {
 	);
 
 	auto saves_label = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.1f), glm::vec2(0.0f), "Saved Worlds", glm::vec4(1.0f), 0.075f
+		glm::vec2(1.0f, 0.1f), glm::vec2(0.0f), "Saved Worlds", 0.075f, glm::vec4(1.0f), Engine::UI::SDF_Text::MiddleCenter
 	);
-	saves_label->get_component<Engine::UI::SDF_Text>()->set_alignment(Engine::UI::SDF_Text::TextHorizAlign::Center_Align, Engine::UI::SDF_Text::TextVertAlign::Middle_Align);
 	label_background_obj.add_child(saves_label);
 
 	auto saves_background_obj = Engine::UI::UI_Creator::create_image9sliced(
@@ -82,10 +91,10 @@ void SavesPage::setup_page() {
 		glm::vec2(2.0f, 1.4f), glm::vec2(0.0f)
 	);
 	auto scroll_view = saves_scroll_view->get_component<Engine::UI::ScrollView>();
-	scroll_view->set_group_layout(Engine::UI::ScrollView::GroupLayout::LAYOUT_VERTICAL);
 	saves_view = scroll_view;
 	// get content for scroll_view
-	saves_content = saves_scroll_view.get_child_by_index(0);
+	saves_content_obj = saves_scroll_view.get_child_by_index(0);
+	saves_content_layout = saves_content_obj->get_component<Engine::UI::ContentLayout>();
 	// vertical scroll_bar for scroll_view
 	auto scroll_bar_Y = Engine::UI::UI_Creator::create_scroll_bar(
 		glm::vec2(0.08f, 1.4f), glm::vec2(0.08f, 1.4f), glm::vec2(0.08f, 0.08f), glm::vec2(0.96f, 0.0f),
@@ -121,7 +130,7 @@ void SavesPage::load_saves() {
 			add_UI_save_element(saves[data.save_name]);
 		}
 	}
-	saves_view->force_update_content();
+	saves_content_layout->force_update_content();
 }
 
 void SavesPage::load_save(const std::string& save_name) {
@@ -136,7 +145,7 @@ void SavesPage::load_save(const std::string& save_name) {
 	saves.emplace(data.save_name, SaveElement(data));
 	add_UI_save_element(saves[data.save_name]);
 
-	saves_view->force_update_content();
+	saves_content_layout->force_update_content();
 }
 
 Engine::UI::UI_Obj_Ptr SavesPage::add_UI_save_element(SaveElement& save) {
@@ -149,13 +158,13 @@ Engine::UI::UI_Obj_Ptr SavesPage::add_UI_save_element(SaveElement& save) {
 	auto save_obj = Engine::UI::UI_Creator::create_image9sliced(button32_id, glm::vec2(1.9f, 0.35f), glm::vec2(0.0f), glm::vec4(0.441, 0.379, 0.332, 1.0f));
 	auto button_play = Engine::UI::UI_Creator::create_button_image(glm::vec2(0.1f, 0.1f), glm::vec2(-0.85f, -0.1f), false, sprite_play_button_id);
 	auto button_delete = Engine::UI::UI_Creator::create_button_image(glm::vec2(0.1f, 0.1f), glm::vec2(-0.73f, -0.1f), false, sprite_delete_button_id);
-	auto save_name = Engine::UI::UI_Creator::create_SDF_text(glm::vec2(1.5f, 0.1f), glm::vec2(-0.15f, 0.1f), save.save_name, glm::vec4(1.0f), 0.07f);
+	auto save_name = Engine::UI::UI_Creator::create_SDF_text(glm::vec2(1.5f, 0.1f), glm::vec2(-0.15f, 0.1f), save.save_name, 0.07f);
 	save_obj.add_child(button_play);
 	save_obj.add_child(button_delete);
 	save_obj.add_child(save_name);
 
 	// add element to scroll_view content
-	saves_content.add_child(save_obj);
+	saves_content_obj.add_child(save_obj);
 
 	// connect SaveElement with UI save element (SaveElement should have access to UI object)
 	save.connect_with_UI_element(save_obj);
@@ -168,9 +177,13 @@ Engine::UI::UI_Obj_Ptr SavesPage::add_UI_save_element(SaveElement& save) {
 	return save_obj;
 }
 
-bool SavesPage::world_save_exists(std::string& save_name) {
-	if (auto it = saves.find(save_name); it != saves.end()) {
+bool SavesPage::world_save_exists(const std::string& save_name) {
+	if (auto it = saves.find(save_name); it != saves.end())
 		return true;
-	}
-	else return false;
+	else
+		return false;
+}
+
+void SavesPage::destroy_save_element(const std::string& save_name) {
+	deleted_saves.push_back(save_name);
 }

@@ -1,6 +1,6 @@
 #pragma once
 #include <UI/Canvas.h>
-#include <UI/SDF_Text.h>
+#include <UI/Widgets/SDF_Text.h>
 #include <Utility/TextBufferBuilder.h>
 
 class MainPage {

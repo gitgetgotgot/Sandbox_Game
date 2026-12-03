@@ -1,6 +1,6 @@
 #pragma once
 #include "UI/UI_Comp_Ptr.h"
-#include "UI/Image.h"
+#include "UI/Widgets/Image.h"
 #include <Utility/CallbackWrapper.h>
 
 namespace Engine::UI {

@@ -1,7 +1,7 @@
 #include "Core/MainMenuUI/MainMenuPage.h"
 #include "Core/MainMenuUI/MenuUIController.h"
-#include <UI/Button.h>
-#include <UI/SDF_Text.h>
+#include <UI/Widgets/Button.h>
+#include <UI/Widgets/SDF_Text.h>
 #include <DeviceSystem/DeviceContext.h>
 #include <Resources/Sprite.h>
 #include <UI/UI_Creator.h>
@@ -37,21 +37,21 @@ void MainMenuPage::setup_page() {
 		true, "Exit", glm::vec4(0.9f, 0.9f, 0.9f, 1.0f), 0.08f
 	);
 
-	//auto logo_frame = CoreUI::UI_Creator::create_image(white_sprite_id, glm::vec2(1.5f, 0.3f), glm::vec2(0.0f, 0.8f), glm::vec4(1.0f));
+	//auto logo_frame = Engine::UI::UI_Creator::create_image(white_sprite_id, glm::vec2(1.5f, 0.3f), glm::vec2(0.0f, 0.8f), glm::vec4(1.0f));
 	auto menu_logo = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.5f, 0.3f), glm::vec2(0.0f, 0.8f), "Sandbox 2D", glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), 0.2f
+		glm::vec2(1.5f, 0.3f), glm::vec2(0.0f, 0.8f), "Sandbox 2D", 0.2f, glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), Engine::UI::SDF_Text::MiddleCenter
 	);
-	auto _menu_logo_text = menu_logo->get_component<Engine::UI::SDF_Text>();
-	_menu_logo_text->set_alignment(Engine::UI::SDF_Text::TextHorizAlign::Center_Align, Engine::UI::SDF_Text::TextVertAlign::Middle_Align);
 
 	auto version = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.1f), glm::vec2(-DeviceContext::display.ratio + 0.525f, -0.95f), "Version 1.0.0", glm::vec4(1.0f, 1.0f, 0.0f, 1.0f), 0.075f
+		glm::vec2(1.0f, 0.1f), glm::vec2(0.5f, 0.05f), "Version 1.0.0", 0.075f, glm::vec4(1.0f, 0.0f, 1.0f , 1.0f)
 	);
+	version->transform.set_anchor(Engine::UI::UI_Transform::Anchor::BottomLeft);
+
 	auto renderer_api = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.1f), glm::vec2(-DeviceContext::display.ratio + 0.525f, -0.85f),
-		(DeviceContext::graphics_API == DeviceContext::GraphicsAPI::OPEN_GL) ? "OpenGL 4.6" : "Vulkan 1.2",
-		glm::vec4(1.0f, 1.0f, 0.0f, 1.0f), 0.075f
+		glm::vec2(1.0f, 0.1f), glm::vec2(0.5f, 0.15f),
+		(DeviceContext::graphics_API == DeviceContext::GraphicsAPI::OPEN_GL) ? "OpenGL 4.6" : "Vulkan 1.2", 0.075f, glm::vec4(1.0f, 0.0f, 1.0f, 1.0f)
 	);
+	renderer_api->transform.set_anchor(Engine::UI::UI_Transform::Anchor::BottomLeft);
 
 	button_play->get_component<Engine::UI::Button>()->on_button_click.set_callback_method<MenuUIController, &MenuUIController::open_saves_page>(&MenuUIController::Instance());
 	button_settings->get_component<Engine::UI::Button>()->on_button_click.set_callback_method<MenuUIController, &MenuUIController::open_settings_page>(&MenuUIController::Instance());

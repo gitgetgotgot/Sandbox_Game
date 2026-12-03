@@ -1,7 +1,7 @@
 #include <DeviceSystem/DeviceContext.h>
 #include "Core/MainMenuUI/SettingsPage.h"
 #include <Core/MainMenuUI/MenuUIController.h>
-#include <UI/Button.h>
+#include <UI/Widgets/Button.h>
 #include <Core/SettingsManager.h>
 #include <Resources/Sprite.h>
 #include <UI/UI_Creator.h>
@@ -31,10 +31,8 @@ void SettingsPage::setup_page() {
 	uint32_t button64_sprite_id = Engine::Resource::SpriteManager::Instance().get_sprite9sliced_id("Core:UI_Button64p1").value();
 
 	auto settings_logo = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.1f), glm::vec2(0.0f, 0.8f), "Settings", glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), 0.2f
+		glm::vec2(1.0f, 0.1f), glm::vec2(0.0f, 0.8f), "Settings", 0.2f, glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), Engine::UI::SDF_Text::MiddleCenter
 	);
-	settings_logo->get_component<Engine::UI::SDF_Text>()->set_alignment(
-		Engine::UI::SDF_Text::TextHorizAlign::Center_Align, Engine::UI::SDF_Text::TextVertAlign::Middle_Align);
 
 	auto button_resolution = Engine::UI::UI_Creator::create_button_image(
 		glm::vec2(1.5f, 0.1f), glm::vec2(0.0f, 0.545f), true, button64_sprite_id,
@@ -70,13 +68,13 @@ void SettingsPage::setup_page() {
 	);
 
 	auto master_volume_text = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.1f), glm::vec2(-0.3f, 0.295f), "Master Volume:", glm::vec4(1.0f), 0.07f
+		glm::vec2(1.0f, 0.1f), glm::vec2(-0.3f, 0.295f), "Master Volume:", 0.07f
 	);
 	auto music_volume_text = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.1f), glm::vec2(-0.3f, 0.17f), "Music Volume:", glm::vec4(1.0f), 0.07f
+		glm::vec2(1.0f, 0.1f), glm::vec2(-0.3f, 0.17f), "Music Volume:", 0.07f
 	);
 	auto sfx_volume_text = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.1f), glm::vec2(-0.3f, 0.045f), "SFX Volume:", glm::vec4(1.0f), 0.07f
+		glm::vec2(1.0f, 0.1f), glm::vec2(-0.3f, 0.045f), "SFX Volume:", 0.07f
 	);
 
 	resolution_text = Engine::UI::UI_ObjectManager::Instance().get(

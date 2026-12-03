@@ -13,7 +13,7 @@ namespace Engine::UI {
 		void _update_data();
 
 		void set_sprite(uint32_t sprite_ID);
-		void set_color(glm::vec4 color);
+		void set_color(const glm::vec4& color);
 		void set_color(float r, float g, float b, float a);
 		void flip(bool X, bool Y);
 		

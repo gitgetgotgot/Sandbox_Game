@@ -35,9 +35,8 @@ void CreatorPage::setup_page() {
 	background_obj->get_component<Engine::UI::Image>()->set_border_size(0.06f);
 
 	auto world_name_label = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.1f), glm::vec2(0.0f, 0.64), "World Name:", glm::vec4(1.0f, 1.0f, 0.0f, 1.0f), 0.06f
+		glm::vec2(1.0f, 0.1f), glm::vec2(0.0f, 0.64), "World Name:", 0.06f, glm::vec4(1.0f), Engine::UI::SDF_Text::MiddleCenter
 	);
-	world_name_label->get_component<Engine::UI::SDF_Text>()->set_alignment(Engine::UI::SDF_Text::TextHorizAlign::Center_Align, Engine::UI::SDF_Text::TextVertAlign::Middle_Align);
 
 	auto world_input_field_obj = Engine::UI::UI_Creator::create_input_field_image(
 		glm::vec2(1.25f, 0.1f), glm::vec2(0.0f, 0.54), true, frame1_id, glm::vec4(1.0f), 0.06f, 0.02f, 0.02f

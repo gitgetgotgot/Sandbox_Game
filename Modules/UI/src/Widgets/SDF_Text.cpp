@@ -1,4 +1,4 @@
-#include "UI/SDF_Text.h"
+#include "UI/Widgets/SDF_Text.h"
 #include "UI/UI_ObjectManager.h"
 #include <Resources/FontManager.h>
 
@@ -85,29 +85,30 @@ void Engine::UI::SDF_Text::_update_data() {
 		}
 
 		start_y = tr.global_pos.y + font.descender * text_height;
-		if (align_vertical == TextVertAlign::Top_Align) {
-			start_y += tr.size.y * tr.pivot.y - text_line_height * 0.5f;
-		}
-		else if (align_vertical == TextVertAlign::Bottom_Align) {
+		if (alignment & 1U << 5) { // Bottom Y
 			start_y += -tr.size.y * tr.pivot.y + text_TOTAL_HEIGHT - text_line_height * 0.5f;
 		}
-		else {
+		else if (alignment & 1U << 3) { // Top Y
+			start_y += tr.size.y * tr.pivot.y - text_line_height * 0.5f;
+		}
+		else { // Middle Y
 			start_y += (text_TOTAL_HEIGHT - text_line_height) * 0.5f;
 		}
 
 		// build text buffer using lines
 		UI_Text_Vertex2f* v_buf = text_vertices.data();
 		for (auto& line_info : text_lines) {
-			if (align_horizontal == TextHorizAlign::Center_Align) {
-				start_x = tr.global_pos.x - line_info.total_length * tr.pivot.x;
-			}
-			else if (align_horizontal == TextHorizAlign::Right_Align) {
-				start_x = tr.global_pos.x + tr.size.x * tr.pivot.x - line_info.total_length;
-			}
-			else {
+			if (alignment & 1U << 2) { // Left X
 				start_x = tr.global_pos.x - tr.pivot.x * tr.size.x;
 			}
+			else if (alignment & 1U << 1) { // Center X
+				start_x = tr.global_pos.x - line_info.total_length * tr.pivot.x;
+			}
+			else { // Right X
+				start_x = tr.global_pos.x + tr.size.x * tr.pivot.x - line_info.total_length;
+			}
 			x_offset = 0.0f;
+
 			for (auto& c : line_info.line) {
 				if (c == '\t') {
 					x_offset += font.glyphsData[0].advance_normalized * text_height * 4.0f;
@@ -172,12 +173,12 @@ void Engine::UI::SDF_Text::set_color(float r, float g, float b, float a) {
 	dirty_mask |= TextMask::TEXT_COLOR;
 }
 
-void Engine::UI::SDF_Text::set_color(glm::vec4 color) {
+void Engine::UI::SDF_Text::set_color(const glm::vec4& color) {
 	set_color(color.x, color.y, color.z, color.w);
 }
 
-void Engine::UI::SDF_Text::set_alignment(TextHorizAlign horiz, TextVertAlign vert) {
-	align_horizontal = horiz; align_vertical = vert;
+void Engine::UI::SDF_Text::set_alignment(TextAlign alignment) {
+	this->alignment = alignment;
 	mark_dirty();
 	dirty_mask |= TextMask::TEXT_TRANSFORM;
 }

@@ -1,6 +1,18 @@
 [
   {
-    "UID": "Core:BasicSlot",
+    "UID": "Core:BaseSlot",
+    "texture": "Core:UI",
+    "padding": 0,
+    "sprite": {
+      "U0": 0,
+      "V0": 0,
+      "w": 32,
+      "h": 32,
+      "base_size": 1.0
+    }
+  },
+  {
+    "UID": "Core:AmmoSlot",
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
@@ -12,7 +24,7 @@
     }
   },
   {
-    "UID": "Core:ChestSlot",
+    "UID": "Core:CurrencySlot",
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
@@ -24,7 +36,7 @@
     }
   },
   {
-    "UID": "Core:HotbarFrame",
+    "UID": "Core:ChestSlot",
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
@@ -36,36 +48,12 @@
     }
   },
   {
-    "UID": "Core:CraftSlot",
-    "texture": "Core:UI",
-    "padding": 0,
-    "sprite": {
-      "U0": 128,
-      "V0": 0,
-      "w": 32,
-      "h": 32,
-      "base_size": 1.0
-    }
-  },
-  {
-    "UID": "Core:CraftBorder",
-    "texture": "Core:UI",
-    "padding": 0,
-    "sprite": {
-      "U0": 160,
-      "V0": 0,
-      "w": 64,
-      "h": 16,
-      "base_size": 1.0
-    }
-  },
-  {
     "UID": "Core:HeartFull",
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
-      "U0": 224,
-      "V0": 0,
+      "U0": 0,
+      "V0": 32,
       "w": 32,
       "h": 32,
       "base_size": 1.0
@@ -76,8 +64,8 @@
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
-      "U0": 256,
-      "V0": 0,
+      "U0": 32,
+      "V0": 32,
       "w": 32,
       "h": 32,
       "base_size": 1.0
@@ -88,8 +76,8 @@
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
-      "U0": 288,
-      "V0": 0,
+      "U0": 64,
+      "V0": 32,
       "w": 32,
       "h": 32,
       "base_size": 1.0
@@ -100,8 +88,8 @@
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
-      "U0": 320,
-      "V0": 0,
+      "U0": 96,
+      "V0": 32,
       "w": 32,
       "h": 32,
       "base_size": 1.0
@@ -112,8 +100,8 @@
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
-      "U0": 352,
-      "V0": 0,
+      "U0": 128,
+      "V0": 32,
       "w": 32,
       "h": 32,
       "base_size": 1.0
@@ -124,8 +112,8 @@
     "texture": "Core:UI",
     "padding": 0,
     "sprite": {
-      "U0": 384,
-      "V0": 0,
+      "U0": 160,
+      "V0": 32,
       "w": 32,
       "h": 32,
       "base_size": 1.0

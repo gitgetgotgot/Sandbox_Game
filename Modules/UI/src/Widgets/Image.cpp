@@ -1,4 +1,4 @@
-#include "UI/Image.h"
+#include "UI/Widgets/Image.h"
 #include "UI/UI_ObjectManager.h"
 #include <Resources/Sprite.h>
 #include <print>
@@ -39,7 +39,7 @@ void Engine::UI::Image::set_sprite(uint32_t sprite_ID) {
 	dirty_mask |= ImageMask::IMAGE_SPRITE;
 }
 
-void Engine::UI::Image::set_color(glm::vec4& color) {
+void Engine::UI::Image::set_color(const glm::vec4& color) {
 	this->image_color = color;
 	mark_dirty();
 	dirty_mask |= ImageMask::IMAGE_COLOR;

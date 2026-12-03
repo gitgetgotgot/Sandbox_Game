@@ -24,7 +24,7 @@ namespace Engine::UI {
 		void Setup_As_Regular();
 		void Setup_As_Nine_Sliced();
 		void set_sprite(uint32_t sprite_ID);
-		void set_color(glm::vec4& color);
+		void set_color(const glm::vec4& color);
 		void set_flip(bool X, bool Y);
 		void set_border_size(float normalized_size);
 

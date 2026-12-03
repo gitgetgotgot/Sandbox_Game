@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(OpenGL_2D_Sandbox VERSION 1.0)
+project(2D_Sandbox VERSION 1.0)
 set(CMAKE_CONFIGURATION_TYPES "Debug;Release" CACHE STRING "Supported configurations" FORCE)
 
 set(CMAKE_CXX_STANDARD 23)
@@ -163,19 +163,21 @@ add_custom_command(
         "${CMAKE_CURRENT_SOURCE_DIR}/Resources"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/Resources"
     COMMAND ${CMAKE_COMMAND} -E echo "Resources successfully configured for $<CONFIG> mode."
-    COMMENT "Configuring Resources (Symlink for Debug, Copy for Release)."
-)
-add_custom_command(
+    COMMENT "Configuring Resources folder (Symlink for Debug, Copy for Release)."
+
     TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "$<TARGET_FILE_DIR:${PROJECT_NAME}>/Config"
+    COMMAND ${CMAKE_COMMAND} -E
+        $<IF:$<CONFIG:Debug>,create_symlink,copy_directory>
         "${CMAKE_CURRENT_SOURCE_DIR}/Config"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/Config"
-    COMMENT "Copy Config folder to build folder."
-)
-add_custom_command(
+    COMMENT "Configuring Config folder (Symlink for Debug, Copy for Release)."
+
     TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "$<TARGET_FILE_DIR:${PROJECT_NAME}>/Mods"
+    COMMAND ${CMAKE_COMMAND} -E
+        $<IF:$<CONFIG:Debug>,create_symlink,copy_directory>
         "${CMAKE_CURRENT_SOURCE_DIR}/Mods"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/Mods"
-    COMMENT "Copy Mods folder to build folder."
+    COMMENT "Configuring Mods folder (Symlink for Debug, Copy for Release)."
 )

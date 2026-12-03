@@ -22,10 +22,8 @@ public:
 	void open_settings_page();
 	void close_settings_page();
 
-	void show_HUD();
-	void hide_HUD();
-	void show_inventory();
-	void hide_inventory();
+	void toggle_HUD(bool state);
+	void toggle_inventory(bool state);
 
 	void notify_exit_to_main_menu();
 private:

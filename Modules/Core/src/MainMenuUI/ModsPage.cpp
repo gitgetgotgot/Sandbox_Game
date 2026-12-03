@@ -1,8 +1,8 @@
 #include "Core/MainMenuUI/ModsPage.h"
 #include "Core/MainMenuUI/MenuUIController.h"
 #include <UI/UI_Creator.h>
-#include <UI/ScrollView.h>
-#include <UI/Button.h>
+#include <UI/Widgets/ScrollView.h>
+#include <UI/Widgets/Button.h>
 #include <Resources/Sprite.h>
 #include <Resources/ModsManager.h>
 
@@ -23,7 +23,7 @@ void ModElement::_toggle_mod() {
 void ModElement::_show_mod_info() {
 	button_click_sound.play();
 	Engine::Mods::ModInfo& mod_info = Engine::Mods::ModsManager::Instance().get_mod(mod_id);
-	ModsPage::Instance().show_mod_info(mod_info.description);
+	ModsPage::Instance().open_mod_description(mod_info.description);
 }
 
 void ModsPage::update() {
@@ -44,121 +44,68 @@ void ModsPage::setup_page() {
 	uint32_t button64_id = Engine::Resource::SpriteManager::Instance().get_sprite9sliced_id("Core:UI_Button64p1").value();
 	uint32_t frame0_id = Engine::Resource::SpriteManager::Instance().get_sprite9sliced_id("Core:UI_Frame0").value();
 
-	// 1. Mods List page
-	{
-		auto button_back = Engine::UI::UI_Creator::create_button_image(
-			glm::vec2(1.0f, 0.1f), glm::vec2(0.0f, -0.85f), true, button64_id,
-			true, "Back", glm::vec4(0.9f, 0.9f, 0.9f, 1.0f), 0.07f
-		);
-		button_back->get_component<Engine::UI::Button>()->on_button_click.set_callback_method<MenuUIController, &MenuUIController::close_mods_page>(&MenuUIController::Instance());
+	// Common ScrollView for mods and description
+	auto button_back_obj = Engine::UI::UI_Creator::create_button_image(
+		glm::vec2(1.0f, 0.1f), glm::vec2(0.0f, -0.85f), true, button64_id,
+		true, "Back", glm::vec4(0.9f, 0.9f, 0.9f, 1.0f), 0.07f
+	);
+	page_exit_button = button_back_obj->get_component<Engine::UI::Button>();
+	page_exit_button->on_button_click.set_callback_method<MenuUIController, &MenuUIController::close_mods_page>(&MenuUIController::Instance());
 
-		//mods background
-		auto label_background_obj = Engine::UI::UI_Creator::create_image9sliced(
-			frame0_id, glm::vec2(1.0f, 0.16f), glm::vec2(0.0f, 0.8f), glm::vec4(1.0f)
-		);
-		auto mods_label = Engine::UI::UI_Creator::create_SDF_text(
-			glm::vec2(1.0f, 0.1f), glm::vec2(0.0f), "Mods list", glm::vec4(1.0f), 0.075f
-		);
-		mods_label->get_component<Engine::UI::SDF_Text>()->set_alignment(Engine::UI::SDF_Text::TextHorizAlign::Center_Align, Engine::UI::SDF_Text::TextVertAlign::Middle_Align);
-		label_background_obj.add_child(mods_label);
+	//mods background
+	auto label_background_obj = Engine::UI::UI_Creator::create_image9sliced(
+		frame0_id, glm::vec2(1.0f, 0.16f), glm::vec2(0.0f, 0.8f), glm::vec4(1.0f)
+	);
+	auto page_label = Engine::UI::UI_Creator::create_SDF_text(
+		glm::vec2(1.0f, 0.1f), glm::vec2(0.0f), "Mods list", 0.075f, glm::vec4(1.0f), Engine::UI::SDF_Text::MiddleCenter
+	);
+	page_title = page_label->get_component<Engine::UI::SDF_Text>();
+	label_background_obj.add_child(page_label);
 
-		auto mods_background_obj = Engine::UI::UI_Creator::create_image9sliced(
-			frame0_id, glm::vec2(2.12f, 1.52f), glm::vec2(0.0f), glm::vec4(1.0f)
-		);
-		mods_background_obj->get_component<Engine::UI::Image>()->set_border_size(0.06f);
+	auto mods_background_obj = Engine::UI::UI_Creator::create_image9sliced(
+		frame0_id, glm::vec2(2.12f, 1.52f), glm::vec2(0.0f), glm::vec4(1.0f)
+	);
+	mods_background_obj->get_component<Engine::UI::Image>()->set_border_size(0.06f);
 
-		// scroll_view
-		auto mods_scroll_view = Engine::UI::UI_Creator::create_scroll_view(
-			glm::vec2(2.0f, 1.4f), glm::vec2(0.0f)
-		);
-		auto scroll_view = mods_scroll_view->get_component<Engine::UI::ScrollView>();
-		scroll_view->set_group_layout(Engine::UI::ScrollView::GroupLayout::LAYOUT_VERTICAL);
-		mods_view = scroll_view;
-		// get content for scroll_view
-		mods_content = mods_scroll_view.get_child_by_index(0);
+	// scroll_view
+	auto scroll_view_obj = Engine::UI::UI_Creator::create_scroll_view(
+		glm::vec2(2.0f, 1.4f), glm::vec2(0.0f)
+	);
+	scroll_view = scroll_view_obj->get_component<Engine::UI::ScrollView>();
 
-		// vertical scroll_bar for scroll_view
-		auto scroll_bar_Y = Engine::UI::UI_Creator::create_scroll_bar(
-			glm::vec2(0.08f, 1.4f), glm::vec2(0.08f, 1.4f), glm::vec2(0.08f, 0.08f), glm::vec2(0.96f, 0.0f),
-			false, true, gradient2_id, button64_id, glm::vec4(0.471f, 0.376f, 0.314f, 1.0f), glm::vec4(1.0f), true, false
-		);
-		auto scrollbar = scroll_bar_Y->get_component<Engine::UI::ScrollBar>();
-		scroll_view->has_vertical_scrollbar = true;
-		scroll_view->bind_vertical_scrollbar(scrollbar);
+	// get content layout for mods
+	mods_content = scroll_view_obj.get_child_by_index(0);
+	mods_content_layout = mods_content->get_component<Engine::UI::ContentLayout>();
 
-		mods_scroll_view.add_child(scroll_bar_Y);
+	// create and add additional content for description
+	desc_content = Engine::UI::UI_Creator::create_content_layout(glm::vec2(2.0f, 1.4f), glm::vec2(0.0f));
+	desc_content_layout = desc_content->get_component<Engine::UI::ContentLayout>();
+	scroll_view_obj.add_child(desc_content);
+	desc_content->is_enabled = false;
 
-		mods_list_obj = Engine::UI::UI_Creator::create_ui_empty_object();
-		mods_list_obj.add_child(label_background_obj);
-		mods_list_obj.add_child(mods_background_obj);
-		mods_list_obj.add_child(button_back);
-		mods_list_obj.add_child(mods_scroll_view);
-	}
-	// 2. Mod Description page
-	{
-		auto button_back = Engine::UI::UI_Creator::create_button_image(
-			glm::vec2(1.0f, 0.1f), glm::vec2(0.0f, -0.85f), true, button64_id,
-			true, "Back", glm::vec4(0.9f, 0.9f, 0.9f, 1.0f), 0.07f
-		);
-		button_back->get_component<Engine::UI::Button>()->on_button_click.set_callback_method<ModsPage, &ModsPage::hide_mod_info>(&ModsPage::Instance());
+	// add description text in desc content
+	auto mod_description_obj = Engine::UI::UI_Creator::create_SDF_text(
+		glm::vec2(1.9f, 0.1f), glm::vec2(0.0f), "", 0.05f, glm::vec4(1.0f), Engine::UI::SDF_Text::TopLeft
+	);
+	mod_description = mod_description_obj->get_component<Engine::UI::SDF_Text>();
+	mod_description->adaptive_widget_height = true;
+	desc_content.add_child(mod_description_obj);
 
-		//mod description background
-		auto label_background_obj = Engine::UI::UI_Creator::create_image9sliced(
-			frame0_id, glm::vec2(1.0f, 0.16f), glm::vec2(0.0f, 0.8f), glm::vec4(1.0f)
-		);
+	// vertical scroll_bar for scroll_view
+	auto scroll_bar_Y = Engine::UI::UI_Creator::create_scroll_bar(
+		glm::vec2(0.08f, 1.4f), glm::vec2(0.08f, 1.4f), glm::vec2(0.08f, 0.08f), glm::vec2(0.96f, 0.0f),
+		false, true, gradient2_id, button64_id, glm::vec4(0.471f, 0.376f, 0.314f, 1.0f), glm::vec4(1.0f), true, false
+	);
+	auto scrollbar = scroll_bar_Y->get_component<Engine::UI::ScrollBar>();
+	scroll_view->has_vertical_scrollbar = true;
+	scroll_view->bind_vertical_scrollbar(scrollbar);
 
-		auto mod_desc_label = Engine::UI::UI_Creator::create_SDF_text(
-			glm::vec2(1.0f, 0.1f), glm::vec2(0.0f), "Mod Description", glm::vec4(1.0f), 0.075f
-		);
-		mod_desc_label->get_component<Engine::UI::SDF_Text>()->set_alignment(Engine::UI::SDF_Text::TextHorizAlign::Center_Align, Engine::UI::SDF_Text::TextVertAlign::Middle_Align);
-		label_background_obj.add_child(mod_desc_label);
+	scroll_view_obj.add_child(scroll_bar_Y);
 
-		auto desc_background_obj = Engine::UI::UI_Creator::create_image9sliced(
-			frame0_id, glm::vec2(2.12f, 1.52f), glm::vec2(0.0f), glm::vec4(1.0f)
-		);
-		desc_background_obj->get_component<Engine::UI::Image>()->set_border_size(0.06f);
-
-		// scroll_view
-		auto desc_scroll_view = Engine::UI::UI_Creator::create_scroll_view(
-			glm::vec2(2.0f, 1.4f), glm::vec2(0.0f)
-		);
-		auto scroll_view = desc_scroll_view->get_component<Engine::UI::ScrollView>();
-		scroll_view->set_group_layout(Engine::UI::ScrollView::GroupLayout::LAYOUT_VERTICAL);
-		mod_description_view = scroll_view;
-		// get content for scroll_view
-		auto desc_content = desc_scroll_view.get_child_by_index(0);
-
-		// vertical scroll_bar for scroll_view
-		auto scroll_bar_Y = Engine::UI::UI_Creator::create_scroll_bar(
-			glm::vec2(0.08f, 1.4f), glm::vec2(0.08f, 1.4f), glm::vec2(0.08f, 0.08f), glm::vec2(0.96f, 0.0f),
-			false, true, gradient2_id, button64_id, glm::vec4(0.471f, 0.376f, 0.314f, 1.0f), glm::vec4(1.0f), true, false
-		);
-		auto scrollbar = scroll_bar_Y->get_component<Engine::UI::ScrollBar>();
-		scroll_view->has_vertical_scrollbar = true;
-		scroll_view->bind_vertical_scrollbar(scrollbar);
-
-		desc_scroll_view.add_child(scroll_bar_Y);
-
-		mod_description_obj = Engine::UI::UI_Creator::create_ui_empty_object();
-		mod_description_obj.add_child(label_background_obj);
-		mod_description_obj.add_child(desc_background_obj);
-		mod_description_obj.add_child(button_back);
-		mod_description_obj.add_child(desc_scroll_view);
-
-		// add description text in content
-		auto mod_description_obj = Engine::UI::UI_Creator::create_SDF_text(
-			glm::vec2(1.9f, 0.1f), glm::vec2(0.0f), "", glm::vec4(1.0f), 0.05f
-		);
-		mod_description = mod_description_obj->get_component<Engine::UI::SDF_Text>();
-		mod_description->set_alignment(Engine::UI::SDF_Text::TextHorizAlign::Left_Align, Engine::UI::SDF_Text::TextVertAlign::Top_Align);
-		mod_description->adaptive_widget_height = true;
-		desc_content.add_child(mod_description_obj);
-	}
-
-	canvas->add_object(mods_list_obj);
-	canvas->add_object(mod_description_obj);
-	mod_description_obj->is_enabled = false;
-	mods_list_obj->is_enabled = true;
+	canvas->add_object(label_background_obj);
+	canvas->add_object(mods_background_obj);
+	canvas->add_object(button_back_obj);
+	canvas->add_object(scroll_view_obj);
 }
 
 void ModsPage::load_mods_UI() {
@@ -185,7 +132,7 @@ void ModsPage::load_mods_UI() {
 		auto button_info = Engine::UI::UI_Creator::create_button_image(glm::vec2(0.1f, 0.1f), glm::vec2(-0.18f, -0.06f), false, sprite_info_button_id);
 
 		std::string mod_name_version(mod.UID); mod_name_version += " (", mod_name_version += mod.version, mod_name_version += ")";
-		auto mod_name = Engine::UI::UI_Creator::create_SDF_text(glm::vec2(1.5f, 0.1f), glm::vec2(0.1f, 0.06f), mod_name_version, glm::vec4(1.0f), 0.07f);
+		auto mod_name = Engine::UI::UI_Creator::create_SDF_text(glm::vec2(1.5f, 0.1f), glm::vec2(0.1f, 0.06f), mod_name_version, 0.07f);
 
 		auto mod_icon_frame = Engine::UI::UI_Creator::create_image(icon_frame_id, glm::vec2(0.22f), glm::vec2(-0.8f, 0.0f), glm::vec4(1.0f));
 		auto mod_icon = Engine::UI::UI_Creator::create_image(icon_id, glm::vec2(0.165f), glm::vec2(0.0f), glm::vec4(1.0f));
@@ -208,19 +155,28 @@ void ModsPage::load_mods_UI() {
 		toggle_button_comp->on_button_click.set_callback_method<ModElement, &ModElement::_toggle_mod>(&new_mod_element);
 		info_button_comp->on_button_click.set_callback_method<ModElement, &ModElement::_show_mod_info>(&new_mod_element);
 	}
-	mods_view->force_update_content();
+	mods_content_layout->force_update_content();
 }
 
-void ModsPage::show_mod_info(std::string& mod_info_txt) {
+void ModsPage::open_mod_description(std::string& mod_info_txt) {
 	mod_description->set_text(mod_info_txt);
 	mod_description->force_update();
-	mod_description_view->force_update_content();
-	mod_description_obj->is_enabled = true;
-	mods_list_obj->is_enabled = false;
+	mods_content->is_enabled = false;
+	desc_content->is_enabled = true;
+	page_title->set_text("Mod Description");
+	page_exit_button->on_button_click.set_callback_method<ModsPage, &ModsPage::close_mod_description>(&ModsPage::Instance());
+	scroll_view->bind_content(desc_content_layout);
+	scroll_view->reset_scrollbar_callbacks();
+	desc_content_layout->force_update_content();
 }
 
-void ModsPage::hide_mod_info() {
+void ModsPage::close_mod_description() {
 	button_click_sound.play();
-	mod_description_obj->is_enabled = false;
-	mods_list_obj->is_enabled = true;
+	mods_content->is_enabled = true;
+	desc_content->is_enabled = false;
+	page_title->set_text("Mods List");
+	page_exit_button->on_button_click.set_callback_method<MenuUIController, &MenuUIController::close_mods_page>(&MenuUIController::Instance());
+	scroll_view->bind_content(mods_content_layout);
+	scroll_view->reset_scrollbar_callbacks();
+	mods_content_layout->mark_as_updated();
 }

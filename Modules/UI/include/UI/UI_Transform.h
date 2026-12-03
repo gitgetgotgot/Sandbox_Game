@@ -24,8 +24,8 @@ namespace Engine::UI {
 		void set_width(float width);
 		void set_height(float height);
 		void add_child(UI_Transform& transform);
-		bool remove_child(UI_Transform& transform);
-		bool remove_child(uint32_t child_id);
+		bool remove_child(const UI_Transform& transform);
+		bool remove_child(const uint32_t child_id);
 		void translate(float x, float y);
 		void translate(glm::vec2 vec);
 		void force_update();

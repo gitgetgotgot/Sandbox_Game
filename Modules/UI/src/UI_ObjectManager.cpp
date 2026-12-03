@@ -45,15 +45,14 @@ void Engine::UI::UI_ObjectManager::mark_dirty_component(uint32_t ui_object_id) {
 
 void Engine::UI::UI_ObjectManager::update_dirty_objects() {
 	for (auto& obj_id : dirty_transforms) {
-		//std::println("Update UI_Transform ID: {}", obj_id);
 		// transform won't be updated if it's not dirty
-		objects.get(obj_id)->transform.update_transform();
+		auto* obj = objects.get(obj_id);
+		if (obj) obj->transform.update_transform();
 	}
 	for (auto& obj_id : dirty_components) {
-		//std::println("Update UI_Component ID: {}", obj_id);
 		// component won't be updated if it's not dirty
-		UI_ComponentEntry* entry = UI_ComponentManager::Instance().get(obj_id);
-		entry->vt->update_data(entry->component);
+		auto* entry = UI_ComponentManager::Instance().get(obj_id);
+		if (entry) entry->vt->update_data(entry->component);
 	}
 	dirty_transforms.clear();
 	dirty_components.clear();
@@ -63,10 +62,18 @@ void Engine::UI::UI_ObjectManager::remove_destroyed_objects() {
 	if (destroyed_objects.empty()) return;
 
 	for (const auto& obj_id : destroyed_objects) {
+		// check if parent is not marked as destroyed and remove this obj from its children
+		const auto* obj = objects.get(obj_id);
+		if (obj && obj->transform.parent_id) {
+			auto* parent_obj = objects.get(obj->transform.parent_id);
+			if (parent_obj && !parent_obj->transform.is_destroyed) {
+				parent_obj->transform.remove_child(obj_id);
+			}
+		}
+
 		// component and object are safely removed if they exist
 		UI_ComponentManager::Instance().remove(obj_id);
 		objects.remove(obj_id);
-		// check if parent is not marked as destroyed and remove this obj from its children
 
 	}
 	destroyed_objects.clear();

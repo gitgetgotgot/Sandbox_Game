@@ -15,7 +15,9 @@ void GameUIController::init() {
 	Pause_UI::Instance().setup();
 	Pause_UI::Instance().enable(false);
 	HUD_UI::Instance().setup();
-	HUD_UI::Instance().enable(true);
+	HUD_UI::Instance().enable(false);
+	Inventory_UI::Instance().setup();
+	Inventory_UI::Instance().enable(false);
 
 	canvas_background = Engine::UI::UI_Creator::create_canvas();
 	canvas_background->set_layer_index(1); //should be rendered above HUD or Additional info canvas
@@ -30,26 +32,20 @@ void GameUIController::init() {
 
 void GameUIController::update() {
 	switch (current_state) {
-	case GameMenuState::in_GamePlay:
-		gameplay_update();
-		break;
-	case GameMenuState::in_GameSettings:
-		if (DeviceContext::keyBoard.key_is_pressed(Key::KeyEscape))
-			close_settings_page();
-		break;
-	case GameMenuState::in_GamePlayConsole:
-		if (DeviceContext::keyBoard.key_is_pressed(Key::KeyEscape)) {
-			HUD_UI::Instance().enable_console(false);
-			current_state = GameMenuState::in_GamePlay;
-		}
-		break;
-	case GameMenuState::in_GamePause:
-		if (should_exit_to_main_menu) {
-			exit_to_main_menu();
-			return;
-		}
-		Pause_UI::Instance().update();
-		break;
+		case GameMenuState::in_GamePlay:
+			gameplay_update();
+			break;
+		case GameMenuState::in_GamePause:
+			if (should_exit_to_main_menu) {
+				exit_to_main_menu();
+				return;
+			}
+			Pause_UI::Instance().update();
+			break;
+		case GameMenuState::in_GameSettings:
+			if (DeviceContext::keyBoard.key_is_pressed(Key::KeyEscape))
+				close_settings_page();
+			break;
 	}
 }
 
@@ -85,19 +81,11 @@ void GameUIController::close_settings_page() {
 	button_click_sound.play();
 }
 
-void GameUIController::show_HUD() {
-
+void GameUIController::toggle_HUD(bool state) {
+	HUD_UI::Instance().enable(state);
 }
 
-void GameUIController::hide_HUD() {
-
-}
-
-void GameUIController::show_inventory() {
-
-}
-
-void GameUIController::hide_inventory() {
+void GameUIController::toggle_inventory(bool state) {
 
 }
 
@@ -117,10 +105,22 @@ void GameUIController::exit_to_main_menu() {
 
 void GameUIController::gameplay_update() {
 	if (DeviceContext::keyBoard.key_is_pressed(Key::KeyEscape)) {
-		open_pause_page();
+		if (HUD_UI::Instance().console_enabled()) {
+			HUD_UI::Instance().enable_console(false);
+		}
+		else {
+			open_pause_page();
+		}
 	}
-	if (DeviceContext::keyBoard.key_is_pressed(Key::KeyEnter)) {
-		HUD_UI::Instance().enable_console(true);
-		current_state = GameMenuState::in_GamePlayConsole;
+	else if (DeviceContext::keyBoard.key_is_pressed(Key::KeyEnter)) {
+		if (HUD_UI::Instance().console_enabled()) {
+			HUD_UI::Instance().execute_console_command();
+		}
+		else {
+			HUD_UI::Instance().enable_console(true);
+		}
+		
 	}
+	HUD_UI::Instance().update();
+	Inventory_UI::Instance().update();
 }

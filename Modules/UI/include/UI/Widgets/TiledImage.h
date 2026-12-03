@@ -20,7 +20,7 @@ namespace Engine::UI {
 		void _update_data();
 
 		void set_sprite(uint32_t sprite_ID);
-		void set_color(glm::vec4& color);
+		void set_color(const glm::vec4& color);
 		void set_flip(bool X, bool Y);
 		void set_tile(float width, float height);
 

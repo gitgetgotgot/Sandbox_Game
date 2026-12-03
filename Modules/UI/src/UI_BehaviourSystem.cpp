@@ -1,10 +1,10 @@
 #include "UI/UI_BehaviourSystem.h"
 #include "UI/UI_CompManager.h"
 #include "UI/UI_ObjectManager.h"
-#include "UI/InputField.h"
-#include "UI/Button.h"
-#include "UI/ScrollView.h"
-#include "UI/ScrollBar.h"
+#include "UI/Widgets/InputField.h"
+#include "UI/Widgets/Button.h"
+#include "UI/Widgets/ScrollView.h"
+#include "UI/Widgets/ScrollBar.h"
 #include <Utility/Math.h>
 #include <DeviceSystem/DeviceContext.h>
 #include <Utility/TimeManager.h>
@@ -50,8 +50,8 @@ void Engine::UI::UI_BehaviourSystem::update(UI_RenderContext& ctx) {
 			UI_BehaviourBase* base = static_cast<UI_BehaviourBase*>(b_entry->behaviour);
 
 			if (pointed_now) {
-				if (!base->is_pointed) {
-					base->is_pointed = true;
+				if (!(base->flags & UI_BehaviourBase::StateFlag::Pointed)) {
+					base->flags |= UI_BehaviourBase::StateFlag::Pointed;
 					if (b_entry->vt->on_pointer_enter)
 						b_entry->vt->on_pointer_enter(b_entry->behaviour);
 				}
@@ -59,26 +59,42 @@ void Engine::UI::UI_BehaviourSystem::update(UI_RenderContext& ctx) {
 					b_entry->vt->on_pointer_hover(b_entry->behaviour);
 
 				if (DeviceContext::mouse.lb_is_pressed()) {
-					base->is_pressed = true;
-					if (b_entry->vt->on_pointer_down)
-						b_entry->vt->on_pointer_down(b_entry->behaviour);
+					base->flags |= UI_BehaviourBase::StateFlag::MLB_Down;
+					if (b_entry->vt->on_MLB_down)
+						b_entry->vt->on_MLB_down(b_entry->behaviour);
+				}
+				if (DeviceContext::mouse.rb_is_pressed()) {
+					base->flags |= UI_BehaviourBase::StateFlag::MRB_Down;
+					if (b_entry->vt->on_MRB_down)
+						b_entry->vt->on_MRB_down(b_entry->behaviour);
 				}
 			}
-			else if (base->is_pointed) {
-				base->is_pointed = false;
+			else if (base->flags & UI_BehaviourBase::StateFlag::Pointed) {
+				base->flags &= ~UI_BehaviourBase::StateFlag::Pointed;
 				if (b_entry->vt->on_pointer_exit)
 					b_entry->vt->on_pointer_exit(b_entry->behaviour);
 			}
 
-			if (base->is_pressed) {
+			if (base->flags & UI_BehaviourBase::StateFlag::MLB_Down) {
 				if (DeviceContext::mouse.lb_is_held()) {
-					if (b_entry->vt->on_pointer_held)
-						b_entry->vt->on_pointer_held(b_entry->behaviour);
+					if (b_entry->vt->on_MLB_held)
+						b_entry->vt->on_MLB_held(b_entry->behaviour);
 				}
 				if (DeviceContext::mouse.lb_is_released()) {
-					base->is_pressed = false;
-					if (b_entry->vt->on_pointer_up)
-						b_entry->vt->on_pointer_up(b_entry->behaviour);
+					base->flags &= ~UI_BehaviourBase::StateFlag::MLB_Down;
+					if (b_entry->vt->on_MLB_up)
+						b_entry->vt->on_MLB_up(b_entry->behaviour);
+				}
+			}
+			if (base->flags & UI_BehaviourBase::StateFlag::MRB_Down) {
+				if (DeviceContext::mouse.rb_is_held()) {
+					if (b_entry->vt->on_MRB_held)
+						b_entry->vt->on_MRB_held(b_entry->behaviour);
+				}
+				if (DeviceContext::mouse.rb_is_released()) {
+					base->flags &= ~UI_BehaviourBase::StateFlag::MRB_Down;
+					if (b_entry->vt->on_MRB_up)
+						b_entry->vt->on_MRB_up(b_entry->behaviour);
 				}
 			}
 		}
@@ -173,33 +189,34 @@ void Engine::UI::UI_BehaviourSystem::process_INPUT_FIELD_event(UI_ComponentBase*
 void Engine::UI::UI_BehaviourSystem::process_SCROLL_VIEW_event(UI_ComponentBase*& comp_base, bool& pointed_now) {
 	if (pointed_now && DeviceContext::mouse.wheel_offset != 0) {
 
-		auto scroll_view = static_cast<ScrollView*>(comp_base);
-		auto& scroll_view_content = *scroll_view->content;
+		auto* scroll_view = static_cast<ScrollView*>(comp_base);
+		auto* scroll_view_content = scroll_view->content_layout.operator->();
+		if (!scroll_view_content) return;
 
 		if (DeviceContext::mouse.wheel_offset > 0.0f) {
 			if (DeviceContext::keyBoard.key_is_held(Key::KeyLeftShift)) {
-				scroll_view_content.content_offset.x += DeviceContext::mouse.wheel_offset * scroll_view->mouse__wheel_scroll_speed;
-				if (scroll_view_content.content_offset.x > 0.0f) scroll_view_content.content_offset.x = 0.0f;
+				scroll_view_content->content_offset.x += DeviceContext::mouse.wheel_offset * scroll_view->mouse_wheel_scroll_speed;
+				if (scroll_view_content->content_offset.x > 0.0f) scroll_view_content->content_offset.x = 0.0f;
 			}
 			else {
-				scroll_view_content.content_offset.y -= DeviceContext::mouse.wheel_offset * scroll_view->mouse__wheel_scroll_speed;
-				if (scroll_view_content.content_offset.y < 0.0f) scroll_view_content.content_offset.y = 0.0f;
+				scroll_view_content->content_offset.y -= DeviceContext::mouse.wheel_offset * scroll_view->mouse_wheel_scroll_speed;
+				if (scroll_view_content->content_offset.y < 0.0f) scroll_view_content->content_offset.y = 0.0f;
 			}
 		}
 		else {
 			if (DeviceContext::keyBoard.key_is_held(Key::KeyLeftShift)) {
-				scroll_view_content.content_offset.x += DeviceContext::mouse.wheel_offset * scroll_view->mouse__wheel_scroll_speed;
-				if (scroll_view_content.content_offset.x < scroll_view_content.current_max_content_offset.x)
-					scroll_view_content.content_offset.x = scroll_view_content.current_max_content_offset.x;
+				scroll_view_content->content_offset.x += DeviceContext::mouse.wheel_offset * scroll_view->mouse_wheel_scroll_speed;
+				if (scroll_view_content->content_offset.x < scroll_view_content->current_max_content_offset.x)
+					scroll_view_content->content_offset.x = scroll_view_content->current_max_content_offset.x;
 			}
 			else {
-				scroll_view_content.content_offset.y -= DeviceContext::mouse.wheel_offset * scroll_view->mouse__wheel_scroll_speed;
-				if (scroll_view_content.content_offset.y > scroll_view_content.current_max_content_offset.y)
-					scroll_view_content.content_offset.y = scroll_view_content.current_max_content_offset.y;
+				scroll_view_content->content_offset.y -= DeviceContext::mouse.wheel_offset * scroll_view->mouse_wheel_scroll_speed;
+				if (scroll_view_content->content_offset.y > scroll_view_content->current_max_content_offset.y)
+					scroll_view_content->content_offset.y = scroll_view_content->current_max_content_offset.y;
 			}
 		}
-		if (scroll_view->has_vertical_scrollbar && scroll_view->scrollbar_Y && scroll_view_content.current_max_content_offset.y) {
-			scroll_view->scrollbar_Y->set_value(scroll_view_content.content_offset.y / scroll_view_content.current_max_content_offset.y);
+		if (scroll_view->has_vertical_scrollbar && scroll_view->scrollbar_Y && scroll_view_content->current_max_content_offset.y) {
+			scroll_view->scrollbar_Y->set_value(scroll_view_content->content_offset.y / scroll_view_content->current_max_content_offset.y);
 		}
 	}
 }

@@ -1,15 +1,14 @@
 #include "UI/UI_Creator.h"
 #include "UI/CanvasManager.h"
 #include "UI/UI_ObjectManager.h"
-#include "UI/Image.h"
-#include "UI/TiledImage.h"
-#include "UI/SDF_Text.h"
-#include "UI/InputField.h"
-#include "UI/Panel.h"
-#include "UI/Button.h"
-#include "UI/ScrollView.h"
-#include "UI/ScrollViewContent.h"
-#include "UI/ScrollBar.h"
+#include "UI/Widgets/Image.h"
+#include "UI/Widgets/TiledImage.h"
+#include "UI/Widgets/InputField.h"
+#include "UI/Widgets/Panel.h"
+#include "UI/Widgets/Button.h"
+#include "UI/Widgets/ScrollView.h"
+#include "UI/Widgets/ContentLayout.h"
+#include "UI/Widgets/ScrollBar.h"
 #include <Resources/Sprite.h>
 
 Engine::UI::UI_Canvas_Ptr Engine::UI::UI_Creator::create_canvas() {
@@ -27,7 +26,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_image() {
 }
 
 Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_image(
-	uint32_t sprite_id, glm::vec2 size, glm::vec2 local_pos, glm::vec4 color
+	uint32_t sprite_id, glm::vec2 size, glm::vec2 local_pos, const glm::vec4& color
 ) {
 	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();
 	obj->transform.set_local_pos(local_pos);
@@ -46,7 +45,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_image9sliced() {
 }
 
 Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_image9sliced(
-	uint32_t sprite9sliced_id, glm::vec2 size, glm::vec2 local_pos, glm::vec4 color
+	uint32_t sprite9sliced_id, glm::vec2 size, glm::vec2 local_pos, const glm::vec4& color, float border_size
 ) {
 	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();
 	obj->transform.set_local_pos(local_pos);
@@ -55,6 +54,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_image9sliced(
 	img->Setup_As_Nine_Sliced();
 	img->set_sprite(sprite9sliced_id);
 	img->set_color(color);
+	img->set_border_size(border_size);
 	return obj;
 }
 
@@ -65,7 +65,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_tiled_image() {
 }
 
 Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_tiled_image(
-	uint32_t sprite_id, glm::vec2 size, glm::vec2 local_pos, glm::vec2 tiles_count, glm::vec4 color
+	uint32_t sprite_id, glm::vec2 size, glm::vec2 local_pos, glm::vec2 tiles_count, const glm::vec4& color
 ) {
 	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();
 	obj->transform.set_local_pos(local_pos);
@@ -84,7 +84,8 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_SDF_text() {
 }
 
 Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_SDF_text(
-	glm::vec2 size, glm::vec2 local_pos, const std::string& text, glm::vec4 text_color, float text_height
+	glm::vec2 size, glm::vec2 local_pos, const std::string& text, float text_height,
+	const glm::vec4& text_color, SDF_Text::TextAlign alignment
 ) {
 	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();
 	obj->transform.set_local_pos(local_pos);
@@ -93,6 +94,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_SDF_text(
 	obj_text->set_text(text);
 	obj_text->set_color(text_color);
 	obj_text->set_text_height(text_height);
+	obj_text->set_alignment(alignment);
 	return obj;
 }
 
@@ -103,7 +105,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_panel() {
 }
 
 Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_panel(
-	glm::vec2 size, glm::vec2 local_pos, uint32_t sprite_id, glm::vec4 color
+	glm::vec2 size, glm::vec2 local_pos, uint32_t sprite_id, const glm::vec4& color
 ) {
 	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();
 	obj->transform.set_local_pos(local_pos);
@@ -122,7 +124,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_button() {
 
 Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_button_image(
 	glm::vec2 size, glm::vec2 local_pos, bool image_is_9_sliced, uint32_t sprite_id, bool has_text,
-	const std::string& txt, glm::vec4 text_color, float text_height
+	const std::string& txt, const glm::vec4& text_color, float text_height
 ) {
 	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();
 	obj->transform.set_local_pos(local_pos);
@@ -149,7 +151,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_button_image(
 		text = text_obj->add_component<SDF_Text>();
 		text->set_text_height(text_height);
 		text->set_color(text_color);
-		text->set_alignment(SDF_Text::TextHorizAlign::Center_Align, SDF_Text::TextVertAlign::Middle_Align);
+		text->set_alignment(SDF_Text::TextAlign::MiddleCenter);
 		text->set_text(txt);
 		obj.add_child(text_obj);
 	}
@@ -165,7 +167,8 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_input_field() {
 }
 
 Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_input_field_image(
-	glm::vec2 size, glm::vec2 local_pos, bool image_is_9_sliced, uint32_t back_sprite_id, glm::vec4 text_color, float text_height, float border_size, float sliced_img_border_size
+	glm::vec2 size, glm::vec2 local_pos, bool image_is_9_sliced, uint32_t back_sprite_id,
+	const glm::vec4& text_color, float text_height, float border_size, float sliced_img_border_size
 ) {
 	UI_Obj_Ptr field_obj = UI_ObjectManager::Instance().add();
 	field_obj->transform.set_local_pos(local_pos);
@@ -220,12 +223,26 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_scroll_view(glm::vec2 size
 	
 	UI_Obj_Ptr content_obj = UI_ObjectManager::Instance().add();
 	content_obj->transform.set_size(size);
-	auto scroll_view_content = content_obj->add_component<ScrollViewContent>();
+	auto scroll_view_content = content_obj->add_component<ContentLayout>();
 	obj.add_child(content_obj);
 
 	scroll_view->is_interactable = true;
 	scroll_view->blocks_input = true;
 	scroll_view->bind_content(scroll_view_content);
+	return obj;
+}
+
+Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_content_layout() {
+	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();
+	obj->add_component<ContentLayout>();
+	return obj;
+}
+
+Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_content_layout(glm::vec2 size, glm::vec2 local_pos) {
+	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();
+	obj->transform.set_size(size);
+	obj->transform.set_local_pos(local_pos);
+	obj->add_component<ContentLayout>();
 	return obj;
 }
 
@@ -238,7 +255,7 @@ Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_scroll_bar() {
 Engine::UI::UI_Obj_Ptr Engine::UI::UI_Creator::create_scroll_bar(
 	glm::vec2 scroll_area_size, glm::vec2 track_size, glm::vec2 thumb_size, glm::vec2 local_pos,
 	bool track_9_sliced, bool thumb_9_sliced, uint32_t track_sprite_id, uint32_t thumb_sprite_id,
-	glm::vec4 track_color, glm::vec4 thumb_color,
+	const glm::vec4& track_color, const glm::vec4& thumb_color,
 	bool vertical, bool slider_mode, bool is_discrete, uint16_t discrete_steps
 ) {
 	UI_Obj_Ptr obj = UI_ObjectManager::Instance().add();

@@ -3,7 +3,7 @@
 #include "UI/UI_ObjectManager.h"
 #include "UI/CanvasManager.h"
 #include "UI/UI_System.h"
-#include "UI/ScrollView.h"
+#include "UI/Widgets/ScrollView.h"
 #include <DeviceSystem/DeviceContext.h>
 
 void Engine::UI::Canvas::add_object(UI_Obj_Ptr& object) {
@@ -49,13 +49,14 @@ void Engine::UI::Canvas::update_child_object(UI_Object& object, UI_RenderContext
 				state.clip_rect_id = add_clip_rect(object.transform, ctx.clip_rects);
 			}
 			else if (base_comp->type == UI_Component_Type::UI_SCROLL_VIEW) {
-				auto scroll_view = static_cast<ScrollView*>(base_comp);
-				if(scroll_view->uses_clipping)
-					state.clip_rect_id = add_clip_rect(object.transform, ctx.clip_rects);
-				scroll_view->update_content();
+				auto* scroll_view = static_cast<ScrollView*>(base_comp);
+				if (scroll_view->uses_clipping) state.clip_rect_id = add_clip_rect(object.transform, ctx.clip_rects);
+				scroll_view->_update();
 			}
 			else if (base_comp->type == UI_Component_Type::UI_SCROLL_VIEW_CONTENT) {
-				state.content_offset_id = add_content_offset(static_cast<ScrollViewContent*>(base_comp)->content_offset, ctx.content_offsets, state.content_offset_id);
+				auto* content_layout = static_cast<ContentLayout*>(base_comp);
+				state.content_offset_id = add_content_offset(content_layout->content_offset, ctx.content_offsets, state.content_offset_id);
+				content_layout->update_content();
 			}
 		}
 		else {
@@ -64,7 +65,7 @@ void Engine::UI::Canvas::update_child_object(UI_Object& object, UI_RenderContext
 	}
 	for (auto& child_id : object.transform.children) {
 		UI_Object* child = UI_ObjectManager::Instance().get(child_id);
-		if (child) update_child_object(*child, ctx, state);
+		if (child && child->is_enabled) update_child_object(*child, ctx, state);
 	}
 }
 

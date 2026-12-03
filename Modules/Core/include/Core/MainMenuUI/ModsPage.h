@@ -1,8 +1,9 @@
 #pragma once
 #include <vector>
 #include <UI/Canvas.h>
-#include <UI/SDF_Text.h>
-#include <UI/ScrollView.h>
+#include <UI/Widgets/SDF_Text.h>
+#include <UI/Widgets/ScrollView.h>
+#include <UI/Widgets/Button.h>
 #include <Audio/AudioSource.h>
 
 class ModElement {
@@ -26,20 +27,24 @@ public:
 	void enable(bool state);
 	void setup_page();
 	void load_mods_UI();
-	void show_mod_info(std::string& mod_info_txt);
-	void hide_mod_info();
+	void open_mod_description(std::string& mod_info_txt);
+	void close_mod_description();
 private:
 	ModsPage() = default;
 	~ModsPage() = default;
 	Engine::UI::UI_Canvas_Ptr canvas;
 
-	Engine::UI::UI_Obj_Ptr mods_list_obj;
-	Engine::UI::UI_Obj_Ptr mod_description_obj;
-
 	Engine::UI::UI_Obj_Ptr mods_content;
-	Engine::UI::UI_Component_Ptr<Engine::UI::ScrollView> mods_view;
-	Engine::UI::UI_Component_Ptr<Engine::UI::ScrollView> mod_description_view;
+	Engine::UI::UI_Obj_Ptr desc_content;
+	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> page_title;
+	Engine::UI::UI_Component_Ptr<Engine::UI::Button> page_exit_button;
+	Engine::UI::UI_Component_Ptr<Engine::UI::ScrollView> scroll_view;
+	Engine::UI::UI_Component_Ptr<Engine::UI::ContentLayout> mods_content_layout;
+	Engine::UI::UI_Component_Ptr<Engine::UI::ContentLayout> desc_content_layout;
+
 	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> mod_description;
+
 	std::vector<ModElement> mod_elements;
+
 	Engine::Audio::AudioSource button_click_sound;
 };

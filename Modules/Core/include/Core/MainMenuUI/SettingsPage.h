@@ -1,7 +1,7 @@
 #pragma once
 #include <Utility/TextBufferBuilder.h>
-#include <UI/ScrollBar.h>
-#include <UI/SDF_Text.h>
+#include <UI/Widgets/ScrollBar.h>
+#include <UI/Widgets/SDF_Text.h>
 #include <UI/Canvas.h>
 #include <Audio/AudioSource.h>
 

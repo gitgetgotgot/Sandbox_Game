@@ -1,4 +1,4 @@
-#include "UI/Panel.h"
+#include "UI/Widgets/Panel.h"
 #include "UI/UI_ObjectManager.h"
 #include <Resources/Sprite.h>
 
@@ -39,7 +39,7 @@ void Engine::UI::Panel::set_sprite(uint32_t sprite_ID) {
 	mark_dirty();
 }
 
-void Engine::UI::Panel::set_color(glm::vec4 color) {
+void Engine::UI::Panel::set_color(const glm::vec4& color) {
 	this->color = color;
 	mark_dirty();
 }
