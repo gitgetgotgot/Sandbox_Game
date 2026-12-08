@@ -30,6 +30,7 @@
 #include <print>
 
 bool DeviceContext::should_exit_application = false;
+bool DeviceContext::input_focused_by_UI = false;
 std::string DeviceContext::time_str{};
 
 struct DeviceContext::VulkanInitData {
@@ -203,6 +204,14 @@ void DeviceContext::close_main_window() {
 
 void DeviceContext::poll_events() {
     glfwPollEvents();
+}
+
+void DeviceContext::set_input_focused_by_UI(bool state) {
+    input_focused_by_UI = state;
+}
+
+bool DeviceContext::input_is_focused_by_UI() {
+    return input_focused_by_UI;
 }
 
 void DeviceContext::process_end_input() {

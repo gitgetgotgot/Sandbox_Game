@@ -51,6 +51,8 @@ namespace Engine::UI {
 		UI_BehaviourEntry* add(uint32_t ui_object_id, void* ptr, UI_Behaviour_VTable* vt);
 		UI_BehaviourEntry* get(uint32_t ui_object_id);
 		bool remove(uint32_t ui_object_id);
+
+		void remove_focuced_component();
 	private:
 		UI_BehaviourSystem() {}
 		~UI_BehaviourSystem() {}

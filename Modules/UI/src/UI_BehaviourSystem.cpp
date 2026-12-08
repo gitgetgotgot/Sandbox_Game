@@ -108,6 +108,9 @@ void Engine::UI::UI_BehaviourSystem::update(UI_RenderContext& ctx) {
 	if (DeviceContext::mouse.lb_is_pressed() && !focus_changed_in_frame) {
 		focused_component_id = 0;
 	}
+
+	if (focused_component_id != 0) DeviceContext::set_input_focused_by_UI(true);
+	else DeviceContext::set_input_focused_by_UI(false);
 }
 
 Engine::UI::UI_BehaviourEntry* Engine::UI::UI_BehaviourSystem::add(uint32_t ui_object_id, void* ptr, UI_Behaviour_VTable* vt) {
@@ -120,6 +123,11 @@ Engine::UI::UI_BehaviourEntry* Engine::UI::UI_BehaviourSystem::get(uint32_t ui_o
 
 bool Engine::UI::UI_BehaviourSystem::remove(uint32_t ui_object_id) {
 	return behaviours.remove(ui_object_id);
+}
+
+void  Engine::UI::UI_BehaviourSystem::remove_focuced_component() {
+	focused_component_id = 0;
+	prev_focused_id = 0;
 }
 
 void Engine::UI::UI_BehaviourSystem::process_BUTTON_event(UI_ComponentBase*& comp_base, bool& pointed_now) {
@@ -157,9 +165,11 @@ void Engine::UI::UI_BehaviourSystem::process_INPUT_FIELD_event(UI_ComponentBase*
 		return;
 	}
 	// get focus
-	else if (DeviceContext::mouse.lb_is_pressed() && pointed_now && focused_component_id != comp_base->object_id) {
-		field->_on_focus_get();
-		focused_component_id = comp_base->object_id;
+	else if (DeviceContext::mouse.lb_is_pressed() && pointed_now) {
+		if (focused_component_id != comp_base->object_id) {
+			field->_on_focus_get();
+			focused_component_id = comp_base->object_id;
+		}
 		focus_changed_in_frame = true;
 		return;
 	}

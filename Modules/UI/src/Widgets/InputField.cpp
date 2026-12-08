@@ -1,5 +1,6 @@
 #include "UI/Widgets/InputField.h"
 #include "UI/UI_ObjectManager.h"
+#include "UI/UI_BehaviourSystem.h"
 #include <Utility/TimeManager.h>
 
 void Engine::UI::InputField::bind_components(
@@ -24,6 +25,11 @@ std::string& Engine::UI::InputField::get_input_text() const {
 
 bool Engine::UI::InputField::in_focus() const {
 	return is_in_focus;
+}
+
+void Engine::UI::InputField::lose_focus() {
+	_on_focus_lose();
+	UI_BehaviourSystem::Instance().remove_focuced_component();
 }
 
 void Engine::UI::InputField::_update_cursor() {

@@ -11,6 +11,9 @@
 #include <DeviceSystem/DeviceContext.h>
 
 void GameUIController::init() {
+	// initialized only when any world is loaded first time
+	if (initialized) return;
+
 	button_click_sound.setup_source("Core:Button");
 	Pause_UI::Instance().setup();
 	Pause_UI::Instance().enable(false);
@@ -28,6 +31,8 @@ void GameUIController::init() {
 		white_id, glm::vec2(4.0f, 2.0f), glm::vec2(0.0f), glm::vec4(0.0f, 0.0f, 0.0f, 0.5f)
 	);
 	canvas_background->add_object(menu_background);
+
+	initialized = true;
 }
 
 void GameUIController::update() {
@@ -108,7 +113,7 @@ void GameUIController::gameplay_update() {
 		if (HUD_UI::Instance().console_enabled()) {
 			HUD_UI::Instance().enable_console(false);
 		}
-		else {
+		else if (!Inventory_UI::Instance().enabled()) {
 			open_pause_page();
 		}
 	}
@@ -116,10 +121,9 @@ void GameUIController::gameplay_update() {
 		if (HUD_UI::Instance().console_enabled()) {
 			HUD_UI::Instance().execute_console_command();
 		}
-		else {
+		else if (!Inventory_UI::Instance().enabled()) {
 			HUD_UI::Instance().enable_console(true);
 		}
-		
 	}
 	HUD_UI::Instance().update();
 	Inventory_UI::Instance().update();

@@ -13,6 +13,7 @@
 #include <Resources/TextureArrayMgr.h>
 #include <DeviceSystem/DeviceContext.h>
 #include <Utility/TimeManager.h>
+#include <Utility/CoroutineSystem.h>
 #include <Utility/Logger.h>
 
 #include <print>
@@ -23,6 +24,7 @@ GameEngine::~GameEngine() {
 
 bool GameEngine::update() {
 	Engine::Util::TimeManager::Instance().update();
+	Engine::Util::CoroutineSystem::Instance().update();
 
 	DeviceContext::mouse.get_mouse_ortho_coords(
 		DeviceContext::display.width, DeviceContext::display.height, DeviceContext::display.ratio
@@ -178,8 +180,6 @@ void GameEngine::loading_update() {
 		MenuUIController::Instance().stop_loading_resources();
 		MenuUIController::Instance().open_main_menu_page();
 		MenuUIController::Instance().load_mods();
-
-		GameUIController::Instance().init();
 
 		game_update_state = Game_State::inMainMenu;
 		update_proc = &GameEngine::gameplay_update;

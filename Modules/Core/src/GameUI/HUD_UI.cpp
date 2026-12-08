@@ -6,32 +6,11 @@
 #include <Objects/ObjectManager.h>
 #include <Utility/TimeManager.h>
 #include <DeviceSystem/DeviceContext.h>
+#include <Utility/Co_Awaitables.h>
 
 void HUD_UI::update() {
-	// test item selection
-	if (DeviceContext::keyBoard.key_is_pressed(Key::Key::KeyI)) {
-		if (active_hud_slot == 0) {
-			change_selected_item_pos(1, 2);
-			update_slot_item(1, rand() % 10 + 2, rand() % 10 + 1);
-		}
-		else {
-			change_selected_item_pos(0, 3);
-			update_slot_item(0, rand() % 10 + 2, rand() % 10 + 1);
-		}
-	}
+	if (!console_is_active) {
 
-	// update hint text fading over time
-	if (hint_text_active) {
-		active_item_hint_time += Engine::Util::TimeManager::deltaTime;
-		if (active_item_hint_time >= active_item_hint_fade_start_time) {
-			const float alpha = 1.0f - (active_item_hint_time - active_item_hint_fade_start_time) / active_item_hint_fade_time;
-			active_item_hint_text->set_color(1.0f, 1.0f, 1.0f, alpha);
-		}
-		if (active_item_hint_time >= active_item_hint_show_time) {
-			active_item_hint_time = 0.0f;
-			hint_text_active = false;
-			active_item_hint_text->set_text("");
-		}
 	}
 }
 
@@ -45,10 +24,16 @@ void HUD_UI::setup() {
 	setup_hotbar();
 	setup_stats();
 	setup_console();
+	setup_logs_view();
 }
 
 void HUD_UI::enable_console(bool state) {
+	console_is_active = state;
 	console_obj->is_enabled = state;
+	logs_scroll_view_obj->is_enabled = state;
+	if (!state) {
+		console_field->lose_focus();
+	}
 }
 
 bool HUD_UI::console_enabled() {
@@ -57,6 +42,24 @@ bool HUD_UI::console_enabled() {
 
 void HUD_UI::execute_console_command() {
 	ConsoleController::Instance().execute_command(console_text->text);
+}
+
+void HUD_UI::add_string_to_logs_scroll(const std::string& str, const glm::vec4& str_color) {
+	if (current_logs_size == MAX_LOGS) {
+
+	}
+	else {
+		auto text_obj = Engine::UI::UI_Creator::create_SDF_text(
+			glm::vec2(1.9f, 0.04f), glm::vec2(0.0f), str, 0.04f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::TopLeft
+		);
+		auto text = text_obj->get_component<Engine::UI::SDF_Text>();
+		text->adaptive_widget_height = true;
+		text->force_update();
+		text->set_color(str_color);
+		logs_content.add_child(text_obj);
+		logs_content_layout->force_update_content();
+		++current_logs_size;
+	}
 }
 
 void HUD_UI::change_selected_item_pos(uint8_t slot, uint32_t object_id) {
@@ -68,27 +71,40 @@ void HUD_UI::change_selected_item_pos(uint8_t slot, uint32_t object_id) {
 	if (object && object_id != 0) {
 		active_item_hint_text->set_text(object->name);
 		active_item_hint_text->set_color(1.0f, 1.0f, 1.0f, 1.0f);
-		hint_text_active = true;
-		active_item_hint_time = 0.0f;
+		hint_task = process_hint_text();
 	}
 }
 
-void HUD_UI::update_slot_item(uint8_t slot, uint32_t object_id, uint16_t object_amount) {
-	const auto object = Engine::Object::ObjectManager::Instance().get_object_info(object_id);
-	if (object) {
-		if (object_id == 0) {
-			hotbar_item_imgs[slot]->set_sprite(0);
-		}
-		else {
-			hotbar_item_imgs[slot]->set_sprite(object->sprites[0]);
-		}
-	}
-	else {
-		hotbar_item_imgs[slot]->set_sprite(unknown_object_sprite_id); // empty (should probably add "unknown" sprite)
+Engine::Util::CoroutineTask HUD_UI::process_hint_text() {
+	co_await Engine::Util::WaitForSeconds(active_item_hint_fade_start_time);
+
+	float time_elapsed = 0.0f;
+	while (time_elapsed < active_item_hint_fade_time) {
+		const float alpha = std::clamp(1.0f - time_elapsed / active_item_hint_fade_time, 0.0f, 1.0f);
+		active_item_hint_text->set_color(1.0f, 1.0f, 1.0f, alpha);
+
+		co_await Engine::Util::WaitForFrame{};
+
+		time_elapsed += Engine::Util::TimeManager::deltaTime;
 	}
 
+	active_item_hint_text->set_text("");
+}
+
+void HUD_UI::update_slot_item(uint8_t slot, uint32_t object_id, uint16_t object_amount) {
+	if (object_id == 0) {
+		hotbar_item_imgs[slot]->set_sprite(0);
+		hotbar_items_text[slot]->set_text("");
+		return;
+	}
+
+	auto* object = Engine::Object::ObjectManager::Instance().get_object_info(object_id);
+
 	text_builder.add_int(object_amount);
+
+	hotbar_item_imgs[slot]->set_sprite(object->sprites[0]);
 	hotbar_items_text[slot]->set_text(text_builder.data());
+
 	text_builder.reset();
 }
 
@@ -143,7 +159,7 @@ void HUD_UI::setup_hotbar() {
 
 	// 3. active item name
 	auto active_item_text_obj = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(1.0f, 0.05f), glm::vec2(0.0f, 0.2f), "Some Item", 0.05f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::MiddleCenter
+		glm::vec2(1.0f, 0.05f), glm::vec2(0.0f, 0.18f), "", 0.05f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::MiddleCenter
 	);
 	active_item_text_obj->transform.set_anchor(Engine::UI::UI_Transform::Anchor::BottomCenter);
 	active_item_hint_text = active_item_text_obj->get_component<Engine::UI::SDF_Text>();
@@ -196,17 +212,34 @@ void HUD_UI::setup_console() {
 		glm::vec2(field_width, 0.1f), glm::vec2(field_width * 0.5f + 0.02f, 0.07), true, frame1_id, glm::vec4(1.0f), 0.06f, 0.02f, 0.02f
 	);
 	console_obj->transform.set_anchor(Engine::UI::UI_Transform::Anchor::BottomLeft);
-	console_text = console_obj->get_component<Engine::UI::InputField>()->field_text;
+	console_field = console_obj->get_component<Engine::UI::InputField>();
+	console_text = console_field->field_text;
 	console_obj->is_enabled = false;
 
 	canvas->add_object(console_obj);
 }
 
 void HUD_UI::setup_logs_view() {
-	auto logs_scroll_view_obj = Engine::UI::UI_Creator::create_scroll_view(
-		glm::vec2(2.0f, 1.4f), glm::vec2(0.0f)
+	uint32_t white = Engine::Resource::SpriteManager::Instance().get_sprite_id("Core:White").value();
+
+	const float scroll_area_width = DeviceContext::display.ratio * 0.8f;
+	logs_scroll_view_obj = Engine::UI::UI_Creator::create_scroll_view(
+		glm::vec2(scroll_area_width, 0.6f), glm::vec2(scroll_area_width * 0.5f + 0.02f, 0.52f)
 	);
 	logs_scroll_view = logs_scroll_view_obj->get_component<Engine::UI::ScrollView>();
+	logs_scroll_view->set_mouse_wheel_scroll_speed(0.05f);
+	logs_scroll_view_obj->transform.set_anchor(Engine::UI::UI_Transform::Anchor::BottomLeft);
 	// get content for scroll_view
 	logs_content = logs_scroll_view_obj.get_child_by_index(0);
+
+	logs_scroll_view_obj->is_enabled = false;
+	logs_content_layout = logs_content->get_component<Engine::UI::ContentLayout>();
+	logs_content_layout->set_content_children_offset(0.0f);
+
+	canvas->add_object(logs_scroll_view_obj);
+
+	auto slot = Engine::UI::UI_Creator::create_image(
+		white, glm::vec2(scroll_area_width, 0.6f), glm::vec2(0.0f), glm::vec4(0.0f, 1.0f, 1.0f, 0.3f)
+	);
+	//logs_scroll_view_obj.add_child(slot);
 }

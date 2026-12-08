@@ -1,5 +1,7 @@
 #include "Core/Player/ConsoleController.h"
-#include <print>
+#include "Core/GameUI/HUD_UI.h"
+#include "Core/Player/Inventory.h"
+#include <Objects/ObjectManager.h>
 #include <format>
 
 void ConsoleController::execute_command(const std::string& input_text) {
@@ -31,17 +33,24 @@ void ConsoleController::handle_command(std::vector<std::string_view>& tokens, co
 	if (t0[0] == '/') { // text is a command
 		std::string_view command_type = t0.substr(1);
 		if (command_type == "help") {
-			std::print("Executing <help> command\n");
+			HUD_UI::Instance().add_string_to_logs_scroll("Available commands:\n/object give [UID] [count]", GUIDE_COLOR);
 		}
 		else if (command_type == "object") {
 			if (tokens.size() < 4) {
-				std::print("Usage: /object give UID count\n");
+				HUD_UI::Instance().add_string_to_logs_scroll("Usage: /object give UID count\n", ERROR_COLOR);
 				return;
 			}
 			const auto& t1 = tokens[1];
 			if (t1 == "give") {
-				const auto& object_UID = tokens[2];
-				uint32_t count = 0;
+				const std::string object_UID(tokens[2]);
+
+				auto obj_id_opt = Engine::Object::ObjectManager::Instance().get_object_id(object_UID);
+				if (!obj_id_opt.has_value()) {
+					HUD_UI::Instance().add_string_to_logs_scroll("Object doesn't exist!\n", ERROR_COLOR);
+					return;
+				}
+
+				int count = 0;
 				const auto& object_count = tokens[3];
 				auto [ptr, ec] = std::from_chars(
 					object_count.data(),
@@ -49,21 +58,23 @@ void ConsoleController::handle_command(std::vector<std::string_view>& tokens, co
 					count
 				);
 				if (ec != std::errc{}) {
-					std::print("Invalid count!\n");
+					HUD_UI::Instance().add_string_to_logs_scroll("Invalid count!\n", ERROR_COLOR);
 					return;
 				}
-				std::print("Give {}x of {} to player\n", count, object_UID);
+
+				Inventory::Instance().place_item(obj_id_opt.value(), static_cast<uint16_t>(count));
+				HUD_UI::Instance().add_string_to_logs_scroll(std::format("Give {}x of <{}> to <Player>\n", count, object_UID), INFO_COLOR);
 			}
 			else {
-				std::print("Usage: /object give UID count\n");
+				HUD_UI::Instance().add_string_to_logs_scroll("Usage: /object give UID count", ERROR_COLOR);
 				return;
 			}
 		}
 		else {
-			std::print("Unknown command!\n");
+			HUD_UI::Instance().add_string_to_logs_scroll("Unknown command! Type /help", ERROR_COLOR);
 		}
 	}
 	else { // text is a message
-		std::print("Message to chat: {}\n", input_text);
+		HUD_UI::Instance().add_string_to_logs_scroll("<Player>: " + input_text, MESSAGE_COLOR);
 	}
 }

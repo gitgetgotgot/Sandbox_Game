@@ -70,10 +70,10 @@ void Engine::UI::Canvas::update_child_object(UI_Object& object, UI_RenderContext
 }
 
 uint16_t Engine::UI::Canvas::add_clip_rect(const UI_Transform& tr, std::vector<ClipRectangle>& clip_rects) {
-	uint32_t x = ((tr.global_pos.x - tr.size.x * 0.5f) * DeviceContext::display.double_x_ratio + 0.5f) * DeviceContext::display.width;
-	uint32_t y = ((tr.global_pos.y - tr.size.y * 0.5f) * 0.5f + 0.5f) * DeviceContext::display.height;
-	uint32_t w = tr.size.x * DeviceContext::display.double_x_ratio * DeviceContext::display.width;
-	uint32_t h = tr.size.y * 0.5f * DeviceContext::display.height;
+	const uint32_t x = ((tr.global_pos.x - tr.size.x * 0.5f) * DeviceContext::display.double_x_ratio + 0.5f) * DeviceContext::display.width;
+	const uint32_t y = ((tr.global_pos.y - tr.size.y * 0.5f) * 0.5f + 0.5f) * DeviceContext::display.height;
+	const uint32_t w = tr.size.x * DeviceContext::display.double_x_ratio * DeviceContext::display.width;
+	const uint32_t h = tr.size.y * 0.5f * DeviceContext::display.height;
 	clip_rects.emplace_back(x, y, w, h, tr.global_pos.x, tr.global_pos.y, tr.size.x, tr.size.y).overlaps_with_mouse(
 		DeviceContext::mouse.ortho_x_pos, DeviceContext::mouse.ortho_y_pos
 	);

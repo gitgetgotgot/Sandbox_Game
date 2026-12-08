@@ -1,5 +1,6 @@
 #include <Core/GameUI/Inventory_UI.h>
 #include <Core/Player/SlotScript.h>
+#include <Core/GameUI/HUD_UI.h>
 #include <UI/UI_Creator.h>
 #include <Resources/Sprite.h>
 #include <DeviceSystem/DeviceContext.h>
@@ -13,6 +14,10 @@ void Inventory_UI::update() {
 
 void Inventory_UI::enable(bool state) {
 	canvas->is_enabled = state;
+}
+
+bool Inventory_UI::enabled() {
+	return canvas->is_enabled;
 }
 
 void Inventory_UI::setup() {
@@ -79,7 +84,7 @@ void Inventory_UI::setup() {
 				current_x = start_x;
 				for (uint32_t x = 0; x < slots_x; ++x) {
 					auto slot_text = Engine::UI::UI_Creator::create_SDF_text(
-						glm::vec2(slot_size), glm::vec2(current_x, current_y), "9999", 0.04f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::BottomLeft
+						glm::vec2(slot_size), glm::vec2(current_x, current_y), "", 0.04f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::BottomLeft
 					);
 					slot_items_text[i] = slot_text->get_component<Engine::UI::SDF_Text>();
 
@@ -113,6 +118,8 @@ void Inventory_UI::setup() {
 		glm::vec2(0.96f, 0.16f), glm::vec2(0.0f), "Item Info", 0.05f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::TopLeft
 	);
 	item_tooltip.add_child(tooltip_text_obj);
+	//item_tooltip->transform.set_pivot(0.0f, 1.0f);
+	tooltip_text_obj->transform.set_pivot(0.5f, 1.0f);
 	tooltip_frame = item_tooltip->get_component<Engine::UI::Image>();
 	tooltip_text = tooltip_text_obj->get_component<Engine::UI::SDF_Text>();
 
@@ -143,8 +150,10 @@ void Inventory_UI::toggle_chest_slots(bool state) {
 }
 
 void Inventory_UI::show_tooltip(uint16_t item_id) {
-
+	if (item_id == 0) return;
 	item_tooltip->is_enabled = true;
+	const auto object = Engine::Object::ObjectManager::Instance().get_object_info(item_id);
+	tooltip_text->set_text(object->name);
 }
 
 void Inventory_UI::hide_tooltip() {
@@ -168,10 +177,38 @@ void Inventory_UI::hide_captured_item() {
 	captured_item->is_enabled = false;
 }
 
-void Inventory_UI::update_slot_item(uint8_t slot, uint16_t object_id, uint16_t object_amount) {
+void Inventory_UI::update_slot_item(uint16_t slot, SlotType slot_type, uint16_t object_id, uint16_t object_amount) {
+	if (object_id == 0) {
+		if (slot_type == SlotType::BaseSlot) {
+			slot_items[slot]->set_sprite(0);
+			slot_items_text[slot]->set_text("");
+		}
+		else {
+			chest_slot_items[slot]->set_sprite(0);
+			chest_slot_items_text[slot]->set_text("");
+		}
+		if (slot < 10) {
+			HUD_UI::Instance().update_slot_item(slot, 0, 0);
+		}
+		return;
+	}
 
-}
+	auto* object = Engine::Object::ObjectManager::Instance().get_object_info(object_id);
 
-void Inventory_UI::update_chest_slot_item(uint8_t slot, uint16_t object_id, uint16_t object_amount) {
+	text_builder.add_int(object_amount);
 
+	if (slot_type == SlotType::BaseSlot) {
+		slot_items[slot]->set_sprite(object->sprites[0]);
+		slot_items_text[slot]->set_text(text_builder.data());
+		// update item in HUD if it's one of the first 10 items
+		if (slot < 10) {
+			HUD_UI::Instance().update_slot_item(slot, object_id, object_amount);
+		}
+	}
+	else {
+		chest_slot_items[slot]->set_sprite(object->sprites[0]);
+		chest_slot_items_text[slot]->set_text(text_builder.data());
+	}
+
+	text_builder.reset();;
 }

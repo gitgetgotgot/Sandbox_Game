@@ -21,6 +21,8 @@ public:
     static void close_main_window();
 
     static void poll_events();
+    static void set_input_focused_by_UI(bool state);
+    static bool input_is_focused_by_UI();
     static void process_end_input();
     static void present_frame(std::error_code& ec);
 
@@ -47,6 +49,7 @@ private:
     inline static std::unique_ptr<Engine::Graphics::Renderer> renderer{};
 private:
     static bool should_exit_application;
+    static bool input_focused_by_UI;
     static std::string time_str;
 
     // Vulkan specific data struct

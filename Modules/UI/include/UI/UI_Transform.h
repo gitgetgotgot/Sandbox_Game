@@ -7,6 +7,7 @@
 namespace Engine::UI {
 	class UI_Transform {
 		friend class UI_ObjectManager;
+		friend class Canvas;
 	public:
 		enum Anchor : uint8_t {
 			BottomLeft, BottomCenter, BottomRight,

@@ -19,6 +19,7 @@ namespace Engine::UI {
 		);
 		std::string& get_input_text() const;
 		bool in_focus() const;
+		void lose_focus();
 
 		void _update_cursor();
 		void _on_focus_get();

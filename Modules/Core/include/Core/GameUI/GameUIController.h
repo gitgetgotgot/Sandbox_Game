@@ -37,4 +37,6 @@ private:
 	Engine::Audio::AudioSource button_click_sound;
 	GameMenuState current_state = GameMenuState::in_GamePlay;
 	bool should_exit_to_main_menu = false;
+
+	bool initialized = false;
 };

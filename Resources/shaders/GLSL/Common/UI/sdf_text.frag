@@ -12,23 +12,26 @@ void main() {
     // for now only one atlas is used in project, so index = 0.0
     float dist = texture(u_textures[8], vec3(v_TexUV, 0.0)).r;
     
-    // automatic antialiasing
-    float afWidth = fwidth(dist);
+    // Automatic antialiasing based on screen-space derivative
+    float width = fwidth(dist);
     
     // text border (in atlases sd is normalized from 0 to 1)
     float threshold = 0.5;
     
     // smooth edges of main text
-    float alpha = smoothstep(threshold - afWidth, threshold + afWidth, dist);
+    float alpha = smoothstep(threshold - width, threshold + width, dist);
     
     // smooth edges of outline
     float outlineWidth = 0.25;
-    float outlineAlpha = smoothstep(threshold - outlineWidth - afWidth, threshold - outlineWidth + afWidth, dist);
+    vec3 outlineColor = vec3(0.0, 0.0, 0.0);
+    float outlineAlpha = smoothstep(threshold - outlineWidth - width, threshold - outlineWidth + width, dist);
     
-    // final color: mix colors of outline and text based on distance
-    vec4 outlineColor = vec4(0.0, 0.0, 0.0, 1.0);
-    vec4 finalColor = mix(outlineColor, v_TextColor, alpha);
-    
-    // transparency is used as outer border of outline
-    v_FragColor = vec4(finalColor.rgb, finalColor.a * outlineAlpha);
+    // Use opaque/base colors for mixing, then apply shared alpha
+    // Blend glyph fill over outline using glyph mask (alpha)
+    vec3 rgb = mix(outlineColor, v_TextColor.rgb, alpha);
+
+    // Combined coverage mask: outline covers up to outlineAlpha, glyph fills inside
+    float coverage = max(outlineAlpha, alpha) * v_TextColor.a;
+
+    v_FragColor = vec4(rgb, coverage);
 }

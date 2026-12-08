@@ -6,7 +6,18 @@
 #include <Utility/TimeManager.h>
 
 void Inventory::init() {
+	// TEST
+	for (uint32_t i = 0; i < 10; ++i) {
+		auto& item = items[i];
+		item.item_id = rand() % 30 + 2;
+		item.amount = rand() % 9999 + 1;
+	}
 
+	for (uint32_t i = 0; i < INVENTORY_SIZE; ++i) {
+		auto& item = items[i];
+		Inventory_UI::Instance().update_slot_item(i, SlotType::BaseSlot, item.item_id, item.amount);
+	}
+	HUD_UI::Instance().change_selected_item_pos(0, items[0].item_id);
 }
 
 void Inventory::toggle_inventory() {
@@ -24,13 +35,15 @@ void Inventory::toggle_inventory() {
 }
 
 void Inventory::update() {
-	if (DeviceContext::keyBoard.key_is_pressed(Key::Key::KeyE)) {
-		toggle_inventory();
-		return;
-	}
-	if (DeviceContext::keyBoard.key_is_pressed(Key::Key::KeyC)) {
-		open_chest(nullptr);
-		return;
+	if (!HUD_UI::Instance().console_enabled()) {
+		if (DeviceContext::keyBoard.key_is_pressed(Key::Key::KeyE)) {
+			toggle_inventory();
+			return;
+		}
+		else if (DeviceContext::keyBoard.key_is_pressed(Key::KeyEscape) && is_open) {
+			toggle_inventory();
+			return;
+		}
 	}
 	// update hotbar item selection if inventory UI is closed
 	if (!is_open) {
@@ -84,11 +97,12 @@ bool Inventory::place_item(uint16_t item_id, uint16_t amount) {
 	if (amount > MAX_STACK_COUNT) return false;
 	if (item_id < 2) return false; // 0 and 1 are reserved for "Air" and "MultiBlockTile"
 
-	for (int i = 0; i < INVENTORY_MAIN_SIZE; i++) {
+	for (uint16_t i = 0; i < INVENTORY_MAIN_SIZE; i++) {
 		Engine::Resource::InventorySlot& slot = items[i];
 		if (slot.item_id == 0) {
 			slot.item_id = item_id;
 			slot.amount = amount;
+			Inventory_UI::Instance().update_slot_item(i, SlotType::BaseSlot, slot.item_id, slot.amount);
 			return true;
 		}
 		else if (slot.item_id == item_id) {
@@ -97,6 +111,7 @@ bool Inventory::place_item(uint16_t item_id, uint16_t amount) {
 				amount = slot.amount - MAX_STACK_COUNT;
 				slot.amount = 9999;
 			}
+			Inventory_UI::Instance().update_slot_item(i, SlotType::BaseSlot, slot.item_id, slot.amount);
 			return true;
 		}
 	}
@@ -152,16 +167,20 @@ void Inventory::on_slot_MLB_down(uint16_t slot_index, SlotType slot_type) {
 
 		cursor_item.item_id = slot->item_id;
 		cursor_item.amount = slot->amount;
+		Inventory_UI::Instance().show_captured_item(cursor_item.item_id, cursor_item.amount);
 		slot->item_id = 0;
 		slot->amount = 0;
+		Inventory_UI::Instance().update_slot_item(slot_index, slot_type, 0, 0);
 	}
 	//place item to slot from cursor
 	else {
 		if (slot->item_id == 0) {
 			slot->item_id = cursor_item.item_id;
 			slot->amount = cursor_item.amount;
+			Inventory_UI::Instance().update_slot_item(slot_index, slot_type, slot->item_id, slot->amount);
 			cursor_item.item_id = 0;
 			cursor_item.amount = 0;
+			Inventory_UI::Instance().hide_captured_item();
 		}
 		else {
 			//cursor and slot have the same item
@@ -170,11 +189,14 @@ void Inventory::on_slot_MLB_down(uint16_t slot_index, SlotType slot_type) {
 				if (slot->amount > MAX_STACK_COUNT) {
 					cursor_item.amount = slot->amount - MAX_STACK_COUNT;
 					slot->amount = MAX_STACK_COUNT;
+					Inventory_UI::Instance().show_captured_item(cursor_item.item_id, cursor_item.amount);
 				}
 				else {
 					cursor_item.item_id = 0;
 					cursor_item.amount = 0;
+					Inventory_UI::Instance().hide_captured_item();
 				}
+				Inventory_UI::Instance().update_slot_item(slot_index, slot_type, slot->item_id, slot->amount);
 			}
 			//have different items
 			else {
@@ -182,8 +204,10 @@ void Inventory::on_slot_MLB_down(uint16_t slot_index, SlotType slot_type) {
 				uint16_t temp_amount = slot->amount;
 				slot->item_id = cursor_item.item_id;
 				slot->amount = cursor_item.amount;
+				Inventory_UI::Instance().update_slot_item(slot_index, slot_type, slot->item_id, slot->amount);
 				cursor_item.item_id = temp_id;
 				cursor_item.amount = temp_amount;
+				Inventory_UI::Instance().show_captured_item(cursor_item.item_id, cursor_item.amount);
 			}
 		}
 	}

@@ -18,7 +18,7 @@ void SlotScript::On_Pointer_Exit() {
 }
 
 void SlotScript::On_MLB_Down() {
-	
+	Inventory::Instance().on_slot_MLB_down(slot_index, slot_type);
 }
 
 void SlotScript::On_MLB_Held() {
@@ -26,7 +26,7 @@ void SlotScript::On_MLB_Held() {
 }
 
 void SlotScript::On_MRB_Down() {
-	
+	Inventory::Instance().on_slot_MRB_down(slot_index, slot_type);
 }
 
 void SlotScript::On_MRB_Held() {

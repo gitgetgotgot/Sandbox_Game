@@ -134,46 +134,48 @@ void World::uninit() {
 }
 
 void World::update() {
-	//update camera pos
-	float v_multiplier = 1.0f;
-	if (DeviceContext::keyBoard.key_is_held(Key::KeyLeftShift))
-		v_multiplier = 10.0f;
-	if (DeviceContext::keyBoard.key_is_held(Key::KeyW)) {
-		main_camera.pos.y += speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
-	}
-	else if (DeviceContext::keyBoard.key_is_held(Key::KeyS)) {
-		main_camera.pos.y -= speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
-	}
-	if (DeviceContext::keyBoard.key_is_held(Key::KeyA)) {
-		main_camera.pos.x -= speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
-	}
-	else if (DeviceContext::keyBoard.key_is_held(Key::KeyD)) {
-		main_camera.pos.x += speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
-	}
-	//update camera zoom
-	if (DeviceContext::keyBoard.key_is_pressed(Key::Key::KeyPageUp)) {
-		main_camera.zoom += 0.2f;
-		if (main_camera.zoom > MAX_ZOOM) main_camera.zoom = MAX_ZOOM;
-		main_camera.set_ortho_projection(-DeviceContext::display.ratio, DeviceContext::display.ratio, -1.0f, 1.0f);
-		ub_data.projectionMatrix = main_camera.projectionMatrix;
-	}
-	else if (DeviceContext::keyBoard.key_is_pressed(Key::KeyPageDown)) {
-		main_camera.zoom -= 0.2f;
-		if (main_camera.zoom < MIN_ZOOM) main_camera.zoom = MIN_ZOOM;
-		main_camera.set_ortho_projection(-DeviceContext::display.ratio, DeviceContext::display.ratio, -1.0f, 1.0f);
-		ub_data.projectionMatrix = main_camera.projectionMatrix;
-	}
+	if (!DeviceContext::input_is_focused_by_UI()) {
+		//update camera pos
+		float v_multiplier = 1.0f;
+		if (DeviceContext::keyBoard.key_is_held(Key::KeyLeftShift))
+			v_multiplier = 10.0f;
+		if (DeviceContext::keyBoard.key_is_held(Key::KeyW)) {
+			main_camera.pos.y += speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
+		}
+		else if (DeviceContext::keyBoard.key_is_held(Key::KeyS)) {
+			main_camera.pos.y -= speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
+		}
+		if (DeviceContext::keyBoard.key_is_held(Key::KeyA)) {
+			main_camera.pos.x -= speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
+		}
+		else if (DeviceContext::keyBoard.key_is_held(Key::KeyD)) {
+			main_camera.pos.x += speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
+		}
+		//update camera zoom
+		if (DeviceContext::keyBoard.key_is_pressed(Key::Key::KeyPageUp)) {
+			main_camera.zoom += 0.2f;
+			if (main_camera.zoom > MAX_ZOOM) main_camera.zoom = MAX_ZOOM;
+			main_camera.set_ortho_projection(-DeviceContext::display.ratio, DeviceContext::display.ratio, -1.0f, 1.0f);
+			ub_data.projectionMatrix = main_camera.projectionMatrix;
+		}
+		else if (DeviceContext::keyBoard.key_is_pressed(Key::KeyPageDown)) {
+			main_camera.zoom -= 0.2f;
+			if (main_camera.zoom < MIN_ZOOM) main_camera.zoom = MIN_ZOOM;
+			main_camera.set_ortho_projection(-DeviceContext::display.ratio, DeviceContext::display.ratio, -1.0f, 1.0f);
+			ub_data.projectionMatrix = main_camera.projectionMatrix;
+		}
 
-	if (main_camera.pos.x < 0.0f) main_camera.pos.x = 0.0f;
-	if (main_camera.pos.y < 0.0f) main_camera.pos.y = 0.0f;
-	if (main_camera.pos.x > float(width)) main_camera.pos.x = float(width);
-	if (main_camera.pos.y > float(height)) main_camera.pos.y = float(height);
+		if (main_camera.pos.x < 0.0f) main_camera.pos.x = 0.0f;
+		if (main_camera.pos.y < 0.0f) main_camera.pos.y = 0.0f;
+		if (main_camera.pos.x > float(width)) main_camera.pos.x = float(width);
+		if (main_camera.pos.y > float(height)) main_camera.pos.y = float(height);
 
-	main_camera.update_camera();
+		main_camera.update_camera();
 
-	//update sprites ubo
-	ub_data.viewMatrix = main_camera.viewMatrix;
-	ub->update_data(&ub_data, sizeof(World_UB_Data));
+		//update sprites ubo
+		ub_data.viewMatrix = main_camera.viewMatrix;
+		ub->update_data(&ub_data, sizeof(World_UB_Data));
+	}
 
 	DeviceContext::mouse.world_x_pos = int(DeviceContext::mouse.ortho_x_pos * main_camera.zoom + main_camera.pos.x);
 	DeviceContext::mouse.world_y_pos = int(DeviceContext::mouse.ortho_y_pos * main_camera.zoom + main_camera.pos.y);

@@ -2,6 +2,7 @@
 #include <UI/Canvas.h>
 #include <UI/Widgets/SDF_Text.h>
 #include <UI/Widgets/Image.h>
+#include "Core/Player/SlotType.h"
 #include <Utility/TextBufferBuilder.h>
 
 class Inventory_UI {
@@ -12,6 +13,7 @@ public:
 	}
 	void update();
 	void enable(bool state);
+	bool enabled();
 	void setup();
 
 	void toggle_chest_slots(bool state);
@@ -22,8 +24,7 @@ public:
 	void show_captured_item(uint16_t item_id, uint16_t item_amount);
 	void hide_captured_item();
 
-	void update_slot_item(uint8_t slot, uint16_t object_id, uint16_t object_amount);
-	void update_chest_slot_item(uint8_t slot, uint16_t object_id, uint16_t object_amount);
+	void update_slot_item(uint16_t slot, SlotType slot_type, uint16_t object_id, uint16_t object_amount);
 private:
 	Inventory_UI() = default;
 	~Inventory_UI() = default;

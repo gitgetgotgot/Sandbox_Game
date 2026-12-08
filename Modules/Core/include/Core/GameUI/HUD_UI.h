@@ -5,6 +5,7 @@
 #include <UI/Widgets/Image.h>
 #include <UI/Widgets/ScrollView.h>
 #include <Utility/TextBufferBuilder.h>
+#include <Utility/CoroutineTask.h>
 
 class HUD_UI {
 public:
@@ -15,11 +16,16 @@ public:
 	void update();
 	void enable(bool state);
 	void setup();
+
 	void enable_console(bool state);
 	bool console_enabled();
 	void execute_console_command();
+	void add_string_to_logs_scroll(const std::string& str, const glm::vec4& str_color = glm::vec4(1.0f));
+
 	void change_selected_item_pos(uint8_t slot, uint32_t object_id);
+	Engine::Util::CoroutineTask process_hint_text();
 	void update_slot_item(uint8_t slot, uint32_t object_id, uint16_t object_amount);
+
 	void update_HP(uint32_t new_value, uint32_t max_value);
 	void update_MANA(uint32_t new_value, uint32_t max_value);
 private:
@@ -46,6 +52,7 @@ private:
 	Engine::UI::UI_Component_Ptr<Engine::UI::Image> hotbar_item_imgs[hotbar_items_size] = {};
 	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> hotbar_items_text[hotbar_items_size] = {};
 	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> active_item_hint_text;
+	Engine::Util::CoroutineTask hint_task{};
 
 	// Stats objects
 	static constexpr uint32_t stats_icons_size = 10;
@@ -57,17 +64,22 @@ private:
 
 	// Console objects
 	Engine::UI::UI_Obj_Ptr console_obj;
+	Engine::UI::UI_Component_Ptr<Engine::UI::InputField> console_field;
 	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> console_text;
 
 	// Log objects
+	Engine::UI::UI_Obj_Ptr logs_scroll_view_obj;
 	Engine::UI::UI_Component_Ptr<Engine::UI::ScrollView> logs_scroll_view;
+	Engine::UI::UI_Component_Ptr<Engine::UI::ContentLayout> logs_content_layout;
 	Engine::UI::UI_Obj_Ptr logs_content;
+
+	const uint8_t MAX_LOGS = 40;
+	uint8_t current_logs_size = 0;
+	bool console_is_active = false;
 
 	uint32_t unknown_object_sprite_id = 0;
 	uint8_t active_hud_slot = 0;
 
-	bool hint_text_active = false;
-	float active_item_hint_time = 0.0f;
 	const float active_item_hint_show_time = 4.0f;
 	const float active_item_hint_fade_start_time = 1.0f;
 	const float active_item_hint_fade_time = active_item_hint_show_time - active_item_hint_fade_start_time;

@@ -10,5 +10,5 @@
     "music": 75,
     "sfx": 60
   },
-  "renderer": "Vulkan"
+  "renderer": "OpenGL"
 }
