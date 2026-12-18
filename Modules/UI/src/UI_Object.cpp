@@ -54,13 +54,18 @@ Engine::UI::UI_Obj_Ptr& Engine::UI::UI_Obj_Ptr::operator=(UI_Obj_Ptr&& other) no
 	return *this;
 }
 
-bool Engine::UI::UI_Obj_Ptr::add_child(UI_Obj_Ptr& child) const {
+bool Engine::UI::UI_Obj_Ptr::add_child(const UI_Obj_Ptr& child) const {
 	if (obj_id == child.obj_id) return false;
 	auto obj = UI_ObjectManager::Instance().get(obj_id);
 	auto child_obj = UI_ObjectManager::Instance().get(child.obj_id);
 	if (!obj || !child_obj) return false;
 	obj->add_child(child_obj);
 	return true;
+}
+
+void Engine::UI::UI_Obj_Ptr::remove_children() {
+	auto obj = UI_ObjectManager::Instance().get(obj_id);
+	if (obj) obj->transform.remove_children();
 }
 
 void Engine::UI::UI_Obj_Ptr::destroy() {

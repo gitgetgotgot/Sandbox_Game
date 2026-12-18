@@ -27,7 +27,6 @@ namespace Engine::Core::Craft {
 		uint16_t item_amount = 0; //amount per one craft
 		Engine::Util::SimpleArray<uint16_t> craft_tags;
 		CraftTagsUsage tags_usage = CraftTagsUsage::USAGE_ANY;
-		// dynamic array max size is 256, which is more than enough for any craft realistically
 		Engine::Util::SimpleArray<CraftingPair> items_needed;
 	};
 

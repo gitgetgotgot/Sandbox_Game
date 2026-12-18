@@ -29,6 +29,7 @@ namespace Engine::UI {
 		bool remove_child(const uint32_t child_id);
 		void translate(float x, float y);
 		void translate(glm::vec2 vec);
+		void remove_children();
 		void force_update();
 		glm::vec2 global_pos{ 0.0f };
 		glm::vec2 local_pos{ 0.0f };

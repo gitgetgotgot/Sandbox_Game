@@ -32,7 +32,7 @@ void Engine::UI::ScrollView::_update() {
 	auto* cl = content_layout.operator->();
 
 	// update scrollbars thumbs if possible
-	if (cl && cl->layout_is_updated) {
+	if (cl && cl->content_is_updated) {
 		if (has_horizontal_scrollbar && scrollbar_X) {
 			scrollbar_X->set_thumb_size_ratio(cl->visible_part_value.x);
 		}

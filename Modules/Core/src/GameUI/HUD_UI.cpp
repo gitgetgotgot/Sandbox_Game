@@ -5,13 +5,11 @@
 #include <Core/Player/ConsoleController.h>
 #include <Objects/ObjectManager.h>
 #include <Utility/TimeManager.h>
-#include <DeviceSystem/DeviceContext.h>
 #include <Utility/Co_Awaitables.h>
+#include <DeviceSystem/DeviceContext.h>
 
 void HUD_UI::update() {
-	if (!console_is_active) {
-
-	}
+	
 }
 
 void HUD_UI::enable(bool state) {
@@ -31,8 +29,10 @@ void HUD_UI::enable_console(bool state) {
 	console_is_active = state;
 	console_obj->is_enabled = state;
 	logs_scroll_view_obj->is_enabled = state;
+	logs_scroll_view->is_interactable = state;
 	if (!state) {
 		console_field->lose_focus();
+		logs_view_task = present_logs_view();
 	}
 }
 
@@ -45,6 +45,10 @@ void HUD_UI::execute_console_command() {
 }
 
 void HUD_UI::add_string_to_logs_scroll(const std::string& str, const glm::vec4& str_color) {
+	if (!console_is_active) {
+		logs_view_task = present_logs_view();
+	}
+
 	if (current_logs_size == MAX_LOGS) {
 
 	}
@@ -53,7 +57,7 @@ void HUD_UI::add_string_to_logs_scroll(const std::string& str, const glm::vec4& 
 			glm::vec2(1.9f, 0.04f), glm::vec2(0.0f), str, 0.04f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::TopLeft
 		);
 		auto text = text_obj->get_component<Engine::UI::SDF_Text>();
-		text->adaptive_widget_height = true;
+		text->set_widget_size_adaptation(Engine::UI::SDF_Text::TextWidgetAdapt::HeightAdaptation);
 		text->force_update();
 		text->set_color(str_color);
 		logs_content.add_child(text_obj);
@@ -71,11 +75,11 @@ void HUD_UI::change_selected_item_pos(uint8_t slot, uint32_t object_id) {
 	if (object && object_id != 0) {
 		active_item_hint_text->set_text(object->name);
 		active_item_hint_text->set_color(1.0f, 1.0f, 1.0f, 1.0f);
-		hint_task = process_hint_text();
+		hint_task = present_hint_text();
 	}
 }
 
-Engine::Util::CoroutineTask HUD_UI::process_hint_text() {
+Engine::Util::CoroutineTask HUD_UI::present_hint_text() {
 	co_await Engine::Util::WaitForSeconds(active_item_hint_fade_start_time);
 
 	float time_elapsed = 0.0f;
@@ -89,6 +93,18 @@ Engine::Util::CoroutineTask HUD_UI::process_hint_text() {
 	}
 
 	active_item_hint_text->set_text("");
+}
+
+Engine::Util::CoroutineTask HUD_UI::present_logs_view() {
+	logs_scroll_view_obj->is_enabled = true;
+	logs_scroll_view->is_interactable = false;
+
+	co_await Engine::Util::WaitForSeconds(10.0f); // show logs view for 10 seconds, then close (if console is not open)
+
+	if (!console_is_active) {
+		logs_scroll_view_obj->is_enabled = false;
+		logs_scroll_view->is_interactable = false;
+	}
 }
 
 void HUD_UI::update_slot_item(uint8_t slot, uint32_t object_id, uint16_t object_amount) {

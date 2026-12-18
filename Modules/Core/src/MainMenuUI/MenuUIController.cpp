@@ -7,6 +7,7 @@
 #include "Core/MainMenuUI/CreatorPage.h"
 
 #include "Core/GameUI/GameUIController.h"
+#include "Core/Player/Inventory.h"
 
 #include "Core/World/WorldManager.h"
 #include "Core/GameCore.h"
@@ -106,6 +107,10 @@ void MenuUIController::stop_world_loading() {
 	current_state = MainMenuState::in_MainMenu;
 	MainPage::Instance().hide_tooltip_world_load();
 	GameEngine::switch_update_state(GameEngine::Game_State::inGame);
+
+	// load Game UI --> init Inventory --> etc.
+	GameUIController::Instance().init();
+	Inventory::Instance().init();
 	GameUIController::Instance().toggle_HUD(true);
 }
 

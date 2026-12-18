@@ -88,7 +88,7 @@ void ModsPage::setup_page() {
 		glm::vec2(1.9f, 0.1f), glm::vec2(0.0f), "", 0.05f, glm::vec4(1.0f), Engine::UI::SDF_Text::TopLeft
 	);
 	mod_description = mod_description_obj->get_component<Engine::UI::SDF_Text>();
-	mod_description->adaptive_widget_height = true;
+	mod_description->set_widget_size_adaptation(Engine::UI::SDF_Text::TextWidgetAdapt::HeightAdaptation);
 	desc_content.add_child(mod_description_obj);
 
 	// vertical scroll_bar for scroll_view

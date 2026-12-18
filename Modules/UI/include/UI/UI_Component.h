@@ -31,6 +31,7 @@ namespace Engine::UI {
 		bool blocks_input = false;
 
 		uint8_t dirty_mask = 255U;
+		const bool _is_dirty() const { return is_dirty; }
 	protected:
 		bool is_dirty = false;
 		void mark_dirty();

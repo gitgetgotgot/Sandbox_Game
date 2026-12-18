@@ -6,6 +6,7 @@
 #include "Core/MainMenuUI/MenuUIController.h"
 #include "Core/GameUI/GameUIController.h"
 #include "Core/Player/Inventory.h"
+#include "Core/Player/ConsoleController.h"
 
 #include <Rendering/RHI/Renderer.h>
 #include <UI/UI_System.h>
@@ -139,6 +140,7 @@ bool GameEngine::init_main_resources() {
 	Engine::Audio::AudioSystem::Instance().add_sound_group("Core:SFX");
 
 	SettingsManager::Instance().load_settings();
+	ConsoleController::Instance().setup();
 
 	if (ok) ok = Engine::UI::UI_System::Instance().init();
 
@@ -183,6 +185,7 @@ void GameEngine::loading_update() {
 
 		game_update_state = Game_State::inMainMenu;
 		update_proc = &GameEngine::gameplay_update;
+
 		if (ResourceLoader::Instance().get_loading_status() == ResourceLoader::LOAD_FAILED) {
 			DeviceContext::exit_application();
 			std::println("{}", Engine::Util::Logger::Get_Last_Log());

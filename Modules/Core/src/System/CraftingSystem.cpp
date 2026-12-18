@@ -65,4 +65,5 @@ void CraftSystem::update_available_crafts(
 			}
 		}
 	}
+	update_required = false;
 }

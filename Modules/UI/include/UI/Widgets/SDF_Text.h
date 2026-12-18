@@ -21,6 +21,12 @@ namespace Engine::UI {
 			MiddleLeft = 0b00'010'100, MiddleCenter = 0b00'010'010, MiddleRight = 0b00'010'001,
 			TopLeft	   = 0b00'001'100, TopCenter	= 0b00'001'010, TopRight	= 0b00'001'001
 		};
+		enum TextWidgetAdapt : uint8_t {
+			NoAdaptation     = 0b00'000'000,
+			WidthAdaptation  = 0b00'000'010,
+			HeightAdaptation = 0b00'000'001,
+			FullAdaptation   = 0b00'000'011
+		};
 
 		SDF_Text() = default;
 		SDF_Text(uint32_t object_id) :
@@ -37,13 +43,14 @@ namespace Engine::UI {
 		void set_color(float r, float g, float b, float a);
 		void set_color(const glm::vec4& color);
 		void set_alignment(TextAlign alignment);
+		void set_widget_size_adaptation(TextWidgetAdapt adaptation);
 		void force_update();
 
 		std::string text{};
 		glm::vec4 color{ 1.0f };
 		float text_height = 0.1f;
 		TextAlign alignment = TextAlign::MiddleLeft;
-		bool adaptive_widget_height = false; //changes widget height if text total height is bigger (for proper widget height in containers)
+		TextWidgetAdapt adaptation = TextWidgetAdapt::NoAdaptation; //changes widget transform's height & width during update
 		uint16_t text_font_id = 0; //default font is 0
 	private:
 		std::vector<UI_Text_Vertex2f> text_vertices;

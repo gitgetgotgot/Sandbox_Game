@@ -76,25 +76,31 @@ void Engine::UI::UI_BehaviourSystem::update(UI_RenderContext& ctx) {
 			}
 
 			if (base->flags & UI_BehaviourBase::StateFlag::MLB_Down) {
-				if (DeviceContext::mouse.lb_is_held()) {
-					if (b_entry->vt->on_MLB_held)
-						b_entry->vt->on_MLB_held(b_entry->behaviour);
-				}
 				if (DeviceContext::mouse.lb_is_released()) {
 					base->flags &= ~UI_BehaviourBase::StateFlag::MLB_Down;
 					if (b_entry->vt->on_MLB_up)
 						b_entry->vt->on_MLB_up(b_entry->behaviour);
 				}
+				else if (DeviceContext::mouse.lb_is_held()) {
+					if (b_entry->vt->on_MLB_held)
+						b_entry->vt->on_MLB_held(b_entry->behaviour);
+				}
+				else if (!pointed_now) {
+					base->flags &= ~UI_BehaviourBase::StateFlag::MLB_Down;
+				}
 			}
 			if (base->flags & UI_BehaviourBase::StateFlag::MRB_Down) {
-				if (DeviceContext::mouse.rb_is_held()) {
-					if (b_entry->vt->on_MRB_held)
-						b_entry->vt->on_MRB_held(b_entry->behaviour);
-				}
 				if (DeviceContext::mouse.rb_is_released()) {
 					base->flags &= ~UI_BehaviourBase::StateFlag::MRB_Down;
 					if (b_entry->vt->on_MRB_up)
 						b_entry->vt->on_MRB_up(b_entry->behaviour);
+				}
+				else if (DeviceContext::mouse.rb_is_held()) {
+					if (b_entry->vt->on_MRB_held)
+						b_entry->vt->on_MRB_held(b_entry->behaviour);
+				}
+				else if (!pointed_now) {
+					base->flags &= ~UI_BehaviourBase::StateFlag::MRB_Down;
 				}
 			}
 		}
@@ -227,6 +233,9 @@ void Engine::UI::UI_BehaviourSystem::process_SCROLL_VIEW_event(UI_ComponentBase*
 		}
 		if (scroll_view->has_vertical_scrollbar && scroll_view->scrollbar_Y && scroll_view_content->current_max_content_offset.y) {
 			scroll_view->scrollbar_Y->set_value(scroll_view_content->content_offset.y / scroll_view_content->current_max_content_offset.y);
+		}
+		if (scroll_view->has_horizontal_scrollbar && scroll_view->scrollbar_X && scroll_view_content->current_max_content_offset.x) {
+			scroll_view->scrollbar_X->set_value(scroll_view_content->content_offset.x / scroll_view_content->current_max_content_offset.x);
 		}
 	}
 }

@@ -37,7 +37,7 @@ void MainMenuPage::setup_page() {
 		true, "Exit", glm::vec4(0.9f, 0.9f, 0.9f, 1.0f), 0.08f
 	);
 
-	//auto logo_frame = Engine::UI::UI_Creator::create_image(white_sprite_id, glm::vec2(1.5f, 0.3f), glm::vec2(0.0f, 0.8f), glm::vec4(1.0f));
+	//auto logo_frame = Engine::UI::UI_Creator::create_image(white_sprite_id, glm::vec2(1.5f, 0.3f), glm::vec2(0.0f, 0.8f), glm::vec4(1.0f, 1.0f, 1.0f, 0.4f));
 	auto menu_logo = Engine::UI::UI_Creator::create_SDF_text(
 		glm::vec2(1.5f, 0.3f), glm::vec2(0.0f, 0.8f), "Sandbox 2D", 0.2f, glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), Engine::UI::SDF_Text::MiddleCenter
 	);

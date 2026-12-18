@@ -51,7 +51,8 @@ namespace Engine::UI {
 		operator bool() const;
 		UI_Obj_Ptr& operator=(const UI_Obj_Ptr&) noexcept;
 		UI_Obj_Ptr& operator=(UI_Obj_Ptr&&) noexcept;
-		bool add_child(UI_Obj_Ptr& child) const;
+		bool add_child(const UI_Obj_Ptr& child) const;
+		void remove_children();
 		void destroy();
 		UI_Obj_Ptr get_child_by_index(uint32_t index) const;
 		uint32_t get_id() const { return obj_id; }

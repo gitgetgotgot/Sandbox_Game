@@ -7,7 +7,7 @@ namespace Engine::Util {
 	template<typename T>
 	struct SimpleArray {
 		SimpleArray() {}
-		SimpleArray(uint8_t SIZE) {
+		SimpleArray(uint32_t SIZE) {
 			data = new T[SIZE];
 			size = SIZE;
 		}
@@ -32,10 +32,11 @@ namespace Engine::Util {
 			}
 			return *this;
 		}
-		T& operator[](uint8_t index) {
-			return data[index];
-		}
+		T& operator[](uint32_t index) { return data[index]; }
+		constexpr const T& operator[](uint32_t index) const { return data[index]; }
+		constexpr const T* begin() const noexcept { return data; }
+		constexpr const T* end() const noexcept { return data + size; }
 		T* data = nullptr;
-		uint8_t size = 0;
+		uint32_t size = 0;
 	};
 }

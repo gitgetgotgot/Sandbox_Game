@@ -76,7 +76,7 @@ void Engine::Object::ObjectInfo::fill_data(const nlohmann::json& data) {
 
 		for (uint32_t i = 0; i < tags_size; i++) {
 			std::string tag_UID = tags_v[i].get<std::string>();
-			auto tag_id_opt = Engine::Resource::Tag::TagRegistry::Instance().get_tag(tag_UID);
+			auto tag_id_opt = Engine::Resource::TagRegistry::Instance().get_tag(tag_UID);
 
 			if (tag_id_opt.has_value())
 				this->tags[i] = tag_id_opt.value();

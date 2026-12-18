@@ -23,7 +23,8 @@ public:
 	void add_string_to_logs_scroll(const std::string& str, const glm::vec4& str_color = glm::vec4(1.0f));
 
 	void change_selected_item_pos(uint8_t slot, uint32_t object_id);
-	Engine::Util::CoroutineTask process_hint_text();
+	Engine::Util::CoroutineTask present_hint_text();
+	Engine::Util::CoroutineTask present_logs_view();
 	void update_slot_item(uint8_t slot, uint32_t object_id, uint16_t object_amount);
 
 	void update_HP(uint32_t new_value, uint32_t max_value);
@@ -31,6 +32,7 @@ public:
 private:
 	HUD_UI() = default;
 	~HUD_UI() = default;
+
 	void setup_hotbar();
 	void setup_stats();
 	void setup_console();
@@ -53,6 +55,7 @@ private:
 	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> hotbar_items_text[hotbar_items_size] = {};
 	Engine::UI::UI_Component_Ptr<Engine::UI::SDF_Text> active_item_hint_text;
 	Engine::Util::CoroutineTask hint_task{};
+	Engine::Util::CoroutineTask logs_view_task{};
 
 	// Stats objects
 	static constexpr uint32_t stats_icons_size = 10;

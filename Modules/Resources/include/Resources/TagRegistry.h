@@ -4,7 +4,7 @@
 #include <string>
 #include <optional>
 
-namespace Engine::Resource::Tag {
+namespace Engine::Resource {
 	class TagRegistry {
 	public:
 		static TagRegistry& Instance() {

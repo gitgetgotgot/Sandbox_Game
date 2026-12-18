@@ -31,7 +31,7 @@ bool Engine::Core::Craft::CraftManager::load_crafts_from_data(
 				craft_tags = Engine::Util::SimpleArray<uint16_t>(craft_tags_v.size());
 				uint8_t index = 0;
 				for (auto& tag_name : craft_tags_v) {
-					auto tag_id_opt = Engine::Resource::Tag::TagRegistry::Instance().get_tag(tag_name);
+					auto tag_id_opt = Engine::Resource::TagRegistry::Instance().get_tag(tag_name);
 					if (tag_id_opt.has_value())
 						craft_tags[index++] = tag_id_opt.value();
 					else {

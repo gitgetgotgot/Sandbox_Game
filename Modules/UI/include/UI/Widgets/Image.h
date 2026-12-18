@@ -30,7 +30,7 @@ namespace Engine::UI {
 
 		glm::vec4 image_color{ 1.0f };
 		uint32_t sprite_ID = 0;
-		float border_normalized_size = 0.03f;
+		float border_normalized_size = 0.02f;
 		ImageType image_type = ImageType::RegularImage;
 		uint8_t INDEX_SIZE = 6;
 		bool flip_x = false, flip_y = false;

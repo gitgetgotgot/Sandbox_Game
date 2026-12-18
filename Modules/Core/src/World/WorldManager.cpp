@@ -162,10 +162,6 @@ void WorldManager::_world_loader(const std::filesystem::path& save_file_path) {
 	switch_active_world(world_name);
 	//std::this_thread::sleep_for(std::chrono::seconds(1));
 
-	// load Game UI --> init Inventory --> etc.
-	GameUIController::Instance().init();
-	Inventory::Instance().init();
-
 	world_loaded = true;
 }
 

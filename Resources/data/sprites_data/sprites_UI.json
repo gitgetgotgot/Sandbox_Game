@@ -48,6 +48,52 @@
     }
   },
   {
+    "UID": "Core:TabFrame0",
+    "texture": "Core:UI",
+    "padding": 0,
+    "sprite": {
+      "U0": 128,
+      "V0": 0,
+      "w": 32,
+      "h": 32,
+      "border": {
+        "left": 12,
+        "right": 12,
+        "top": 12,
+        "bottom": 12
+      }
+    }
+  },
+  {
+    "UID": "Core:MainCraftSlot",
+    "texture": "Core:UI",
+    "padding": 0,
+    "sprite": {
+      "U0": 160,
+      "V0": 0,
+      "w": 32,
+      "h": 32,
+      "border": {
+        "left": 12,
+        "right": 12,
+        "top": 12,
+        "bottom": 12
+      }
+    }
+  },
+  {
+    "UID": "Core:CraftInfoSlot",
+    "texture": "Core:UI",
+    "padding": 0,
+    "sprite": {
+      "U0": 192,
+      "V0": 0,
+      "w": 32,
+      "h": 32,
+      "base_size": 1.0
+    }
+  },
+  {
     "UID": "Core:HeartFull",
     "texture": "Core:UI",
     "padding": 0,
@@ -116,6 +162,42 @@
       "V0": 32,
       "w": 32,
       "h": 32,
+      "base_size": 1.0
+    }
+  },
+  {
+    "UID": "Core:ArmorTab",
+    "texture": "Core:UI",
+    "padding": 0,
+    "sprite": {
+      "U0": 0,
+      "V0": 64,
+      "w": 64,
+      "h": 64,
+      "base_size": 1.0
+    }
+  },
+  {
+    "UID": "Core:CraftTab",
+    "texture": "Core:UI",
+    "padding": 0,
+    "sprite": {
+      "U0": 64,
+      "V0": 64,
+      "w": 64,
+      "h": 64,
+      "base_size": 1.0
+    }
+  },
+  {
+    "UID": "Core:HandbookTab",
+    "texture": "Core:UI",
+    "padding": 0,
+    "sprite": {
+      "U0": 128,
+      "V0": 64,
+      "w": 64,
+      "h": 64,
       "base_size": 1.0
     }
   }

@@ -34,7 +34,7 @@ bool ResourceLoader::load_minimal_core_resources() {
 	Engine::Object::register_core_object_factories();
 	Engine::Entity::register_core_entity_info_factories();
 	Engine::Entity::register_core_entity_factories();
-	Engine::Resource::Tag::register_core_tags();
+	Engine::Core::Tags::register_core_tags();
 
 	Engine::Resource::SpriteManager::Instance().setup();
 	Engine::Resource::LightSourceManager::Instance().setup();
@@ -175,12 +175,12 @@ void ResourceLoader::Hot_Reload() {
 	Engine::Resource::EffectsManager::Instance().ClearData();
 	Engine::Resource::AnimationClipManager::Instance().ClearData();
 	Engine::Resource::AnimatorManager::Instance().ClearData();
+	Engine::Resource::TagRegistry::Instance().ClearData();
 	Engine::Object::ObjectManager::Instance().ClearData();
 	Engine::Object::ObjectFactoryRegistry::Instance().ClearData();
 	Engine::Entity::EntityInfoFactoryRegistry::Instance().ClearData();
 	Engine::Entity::EntityFactoryRegistry::Instance().ClearData();
 	Engine::Entity::EntityInfoManager::Instance().ClearData();
-	Engine::Resource::Tag::TagRegistry::Instance().ClearData();
 	Engine::Core::Craft::CraftManager::Instance().ClearData();
 	ResourcesLoader();
 }

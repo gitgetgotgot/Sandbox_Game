@@ -428,7 +428,7 @@ void World::process_LB_click() {
 		break;
 	}
 	case Engine::Object::ObjectType::isWeapon: {
-		if (active_item_info->_has_tag(Engine::Resource::Tag::IS_PICKAXE)) {
+		if (active_item_info->_has_tag(Engine::Core::Tags::TAG_PICKAXE)) {
 			destroy_tile(DeviceContext::mouse.world_x_pos, DeviceContext::mouse.world_y_pos);
 		}
 		break;
@@ -464,11 +464,11 @@ void World::process_RB_click() {
 
 	Engine::Object::ObjectInfo* slot_info = Engine::Object::ObjectManager::Instance().get_object_info(slot->tile_id);
 	if (slot_info->objectType == Engine::Object::ObjectType::isMultiBlock) { //complex object -> can be interactable
-		if (slot_info->_has_tag(Engine::Resource::Tag::IS_CHEST)) {
+		if (slot_info->_has_tag(Engine::Core::Tags::TAG_CHEST)) {
 			//std::cout << "Interacted with chest" << std::endl;
 			//main_player_ptr->inventory.open_chest(static_cast<Engine::Object::ChestComponent*>(object_components[slot_index].get())->chest_slots);
 		}
-		else if (slot_info->_has_tag(Engine::Resource::Tag::IS_DOOR)) {
+		else if (slot_info->_has_tag(Engine::Core::Tags::TAG_DOOR)) {
 			//std::cout << "Interacted with door" << std::endl;
 		}
 	}
@@ -513,10 +513,10 @@ bool World::place_tile(uint32_t world_x, uint32_t world_y, uint16_t tile_id) {
 				object_components.emplace(comp_obj_part_index, std::make_unique<Engine::Object::MultiBlockTileComponent>(world_x, world_y));
 			}
 		}
-		if (object_info->_has_tag(Engine::Resource::Tag::IS_CHEST)) {
+		if (object_info->_has_tag(Engine::Core::Tags::TAG_CHEST)) {
 			object_components.emplace(main_part_index, std::make_unique<Engine::Object::ChestComponent>());
 		}
-		else if (object_info->_has_tag(Engine::Resource::Tag::IS_DOOR)) {
+		else if (object_info->_has_tag(Engine::Core::Tags::TAG_DOOR)) {
 			object_components.emplace(main_part_index, std::make_unique<Engine::Object::DoorComponent>(0));
 		}
 	}

@@ -81,6 +81,10 @@ void Engine::UI::UI_Transform::translate(glm::vec2 vec) {
 	mark_dirty();
 }
 
+void Engine::UI::UI_Transform::remove_children() {
+	children.clear();
+}
+
 void Engine::UI::UI_Transform::force_update() {
 	update_transform();
 }
