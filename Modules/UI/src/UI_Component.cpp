@@ -12,8 +12,23 @@ void Engine::UI::UI_ComponentBase::update_render_queue(UI_RenderContext& c, UI_R
 		c.render_queue.emplace_back(render_type, index_count, s.clip_rect_id, s.content_offset_id, !same_rect, !same_content_offset);
 }
 
+void Engine::UI::UI_ComponentBase::set_interactable(bool state) {
+	if (state) flags |= CompFlags::Interactable;
+	else flags &= ~CompFlags::Interactable;
+}
+
+void Engine::UI::UI_ComponentBase::set_visible(bool state) {
+	if (state) flags |= CompFlags::Visible;
+	else flags &= ~CompFlags::Visible;
+}
+
+void Engine::UI::UI_ComponentBase::set_block_input(bool state) {
+	if (state) flags |= CompFlags::BlocksInput;
+	else flags &= ~CompFlags::BlocksInput;
+}
+
 void Engine::UI::UI_ComponentBase::mark_dirty() {
-	if (is_dirty) return;
-	is_dirty = true;
+	if (flags & CompFlags::Dirty) return;
+	flags |= CompFlags::Dirty;
 	UI_ObjectManager::Instance().mark_dirty_component(object_id);
 }

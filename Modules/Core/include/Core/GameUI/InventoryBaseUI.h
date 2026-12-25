@@ -45,8 +45,8 @@ void create_item_slot(
 	}
 	auto slot_item = Engine::UI::UI_Creator::create_image(0, glm::vec2(item_size), glm::vec2(0.0f));
 	auto slot_item_image = slot_item->get_component<Engine::UI::Image>();
-	slot_item_image->is_interactable = true;
-	slot_item_image->blocks_input = true;
+	slot_item_image->set_interactable(true);
+	slot_item_image->set_block_input(true);
 
 	auto* slot_script = slot_item->add_component_behaviour<SlotScriptType>();
 	slot_script->set_slot_obj(slot);

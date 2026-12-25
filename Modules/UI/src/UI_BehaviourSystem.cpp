@@ -106,7 +106,7 @@ void Engine::UI::UI_BehaviourSystem::update(UI_RenderContext& ctx) {
 		}
 
 		// block raycast
-		if (pointed_now && comp_base->blocks_input) {
+		if (pointed_now && comp_base->flags & UI_ComponentBase::CompFlags::BlocksInput) {
 			raycast_is_captured = true;
 			DeviceContext::mouse.blocked_by_UI = true;
 		}

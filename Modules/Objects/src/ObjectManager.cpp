@@ -12,10 +12,10 @@ Engine::Object::ObjectInfo* Engine::Object::ObjectManager::register_object_info(
 }
 
 void Engine::Object::ObjectManager::setup() {
-	//add "Air" info with global_ID = 0
-	create_object_info<Engine::Object::ObjectInfo, Engine::Object::ObjectType::None>("Item:Core:Air");
-	//add "MultiBlockTile" info with global_ID = 1
-	create_object_info<Engine::Object::ObjectInfo, Engine::Object::ObjectType::isMultiBlockTile>("Item:Core:MultiBlockTile");
+	//add Air/Nothing info with global_ID = 0
+	create_object_info<Engine::Object::ObjectInfo, Engine::Object::ObjectType::None>("Core:Air");
+	//add MultiBlockTile info with global_ID = 1
+	create_object_info<Engine::Object::ObjectInfo, Engine::Object::ObjectType::isMultiBlockTile>("Core:MultiBlockTile");
 }
 
 void Engine::Object::ObjectManager::ClearData() {

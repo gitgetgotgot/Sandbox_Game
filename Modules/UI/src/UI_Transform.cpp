@@ -86,6 +86,7 @@ void Engine::UI::UI_Transform::remove_children() {
 }
 
 void Engine::UI::UI_Transform::force_update() {
+	is_dirty = true;
 	update_transform();
 }
 

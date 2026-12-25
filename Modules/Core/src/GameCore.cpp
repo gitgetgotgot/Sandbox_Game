@@ -73,11 +73,9 @@ void GameEngine::render() {
 bool GameEngine::init() {
 	srand(time(NULL));
 	bool ok = true;
-
 	ok = SettingsManager::Instance().load_config();
 	if (ok) ok = init_MainWindow();
 	if (ok) ok = init_GraphicsAPI();
-	if (ok) ok = init_input();
 	if (ok) ok = init_main_resources();
 	if (!ok) {
 		std::print("FATAL ERRORS OCCURED:\n");
@@ -121,13 +119,6 @@ bool GameEngine::init_MainWindow() {
 
 bool GameEngine::init_GraphicsAPI() {
 	return DeviceContext::init_renderer();
-}
-
-bool GameEngine::init_input() {
-	bool ok = true;
-	DeviceContext::setup_GLFW_callbacks();
-	ok = DeviceContext::display.setup_monitor_video_modes();
-	return ok;
 }
 
 bool GameEngine::init_main_resources() {

@@ -18,22 +18,28 @@ namespace Engine::UI {
 	class UI_ComponentBase {
 		friend class UI_Transform;
 	public:
+		enum CompFlags : uint8_t {
+			Visible = 1 << 0,
+			Interactable = 1 << 1,
+			BlocksInput = 1 << 2,
+			Dirty = 1 << 3
+		};
+	public:
 		UI_ComponentBase() = default;
 		UI_ComponentBase(uint32_t object_id, UI_Component_Type type, UI_Render_Type render_type) :
 			object_id{ object_id }, type{ type }, render_type{ render_type } {}
 		void update_render_queue(UI_RenderContext& c, UI_RenderState& s, uint32_t index_count);
 
+		void set_interactable(bool state);
+		void set_visible(bool state);
+		void set_block_input(bool state);
+
 		uint32_t object_id = 0;
 		UI_Component_Type type = UI_Component_Type::UI_WIDGET;
 		UI_Render_Type render_type = UI_Render_Type::UI_NONE;
-		bool is_visible = true;
-		bool is_interactable = false;
-		bool blocks_input = false;
-
-		uint8_t dirty_mask = 255U;
-		const bool _is_dirty() const { return is_dirty; }
+		uint8_t flags = CompFlags::Visible;
+		uint8_t dirty_mask = 0b11111111U;
 	protected:
-		bool is_dirty = false;
 		void mark_dirty();
 	};
 

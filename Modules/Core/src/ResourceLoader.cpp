@@ -47,6 +47,14 @@ bool ResourceLoader::load_minimal_core_resources() {
 	if (ok) ok = load_base_textures();
 	if (ok) ok = load_base_sprites();
 	if (ok) ok = load_base_audio();
+	if (ok) {
+		//add UnknownObject with global_ID = 2
+		Engine::Object::ObjectManager::Instance().create_object_info<Engine::Object::ObjectInfo, Engine::Object::ObjectType::None>("Core:UnknownItem");
+		auto* unknown_obj = Engine::Object::ObjectManager::Instance().get_object_info(2);
+		unknown_obj->sprites = Engine::Util::SimpleArray<uint32_t>(1);
+		unknown_obj->sprites[0] = Engine::Resource::SpriteManager::Instance().get_sprite_id("Core:UnknownItem").value();
+	}
+
 	return ok;
 }
 

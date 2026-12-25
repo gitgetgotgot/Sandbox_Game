@@ -88,7 +88,8 @@ void ModsPage::setup_page() {
 		glm::vec2(1.9f, 0.1f), glm::vec2(0.0f), "", 0.05f, glm::vec4(1.0f), Engine::UI::SDF_Text::TopLeft
 	);
 	mod_description = mod_description_obj->get_component<Engine::UI::SDF_Text>();
-	mod_description->set_widget_size_adaptation(Engine::UI::SDF_Text::TextWidgetAdapt::HeightAdaptation);
+	mod_description->set_widget_size_adapt(true);
+	mod_description->set_wrap(true);
 	desc_content.add_child(mod_description_obj);
 
 	// vertical scroll_bar for scroll_view
@@ -163,20 +164,22 @@ void ModsPage::open_mod_description(std::string& mod_info_txt) {
 	mod_description->force_update();
 	mods_content->is_enabled = false;
 	desc_content->is_enabled = true;
-	page_title->set_text("Mod Description");
-	page_exit_button->on_button_click.set_callback_method<ModsPage, &ModsPage::close_mod_description>(&ModsPage::Instance());
 	scroll_view->bind_content(desc_content_layout);
 	scroll_view->reset_scrollbar_callbacks();
 	desc_content_layout->force_update_content();
+
+	page_title->set_text("Mod Description");
+	page_exit_button->on_button_click.set_callback_method<ModsPage, &ModsPage::close_mod_description>(&ModsPage::Instance());
 }
 
 void ModsPage::close_mod_description() {
 	button_click_sound.play();
 	mods_content->is_enabled = true;
 	desc_content->is_enabled = false;
-	page_title->set_text("Mods List");
-	page_exit_button->on_button_click.set_callback_method<MenuUIController, &MenuUIController::close_mods_page>(&MenuUIController::Instance());
 	scroll_view->bind_content(mods_content_layout);
 	scroll_view->reset_scrollbar_callbacks();
 	mods_content_layout->mark_as_updated();
+
+	page_title->set_text("Mods List");
+	page_exit_button->on_button_click.set_callback_method<MenuUIController, &MenuUIController::close_mods_page>(&MenuUIController::Instance());
 }

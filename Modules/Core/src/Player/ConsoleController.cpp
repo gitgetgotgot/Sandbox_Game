@@ -7,6 +7,7 @@
 void ConsoleController::setup() {
 	command_handlers["help"] = &ConsoleController::help_cmd_handler;
 	command_handlers["object"] = &ConsoleController::object_cmd_handler;
+	command_handlers["stats"] = &ConsoleController::player_stats_cmd_handler;
 }
 
 void ConsoleController::execute_command(const std::string& input_text) {
@@ -56,21 +57,21 @@ void ConsoleController::handle_command(std::vector<std::string_view>& tokens, co
 			it->second(tokens);
 		}
 		else {
-			HUD_UI::Instance().add_string_to_logs_scroll("Unknown command! Type /help", ERROR_COLOR);
+			HUD_UI::Instance().add_string_to_chat_view("Unknown command! Type /help", ERROR_COLOR);
 		}
 	}
 	else { // text is a message
-		HUD_UI::Instance().add_string_to_logs_scroll("<Player>: " + input_text, MESSAGE_COLOR);
+		HUD_UI::Instance().add_string_to_chat_view("<Player>: " + input_text, MESSAGE_COLOR);
 	}
 }
 
 void ConsoleController::help_cmd_handler(std::vector<std::string_view>& tokens) {
-	HUD_UI::Instance().add_string_to_logs_scroll("Available commands:\n/object give \"UID\" count", GUIDE_COLOR);
+	HUD_UI::Instance().add_string_to_chat_view("Available commands:\n	/object give \"UID\" count\n	/stats STAT_NAME set value", GUIDE_COLOR);
 }
 
 void ConsoleController::object_cmd_handler(std::vector<std::string_view>& tokens) {
 	if (tokens.size() < 4) {
-		HUD_UI::Instance().add_string_to_logs_scroll("Usage: /object give UID count\n", ERROR_COLOR);
+		HUD_UI::Instance().add_string_to_chat_view("Usage: /object give UID count", ERROR_COLOR);
 		return;
 	}
 	const auto& t1 = tokens[1];
@@ -79,10 +80,9 @@ void ConsoleController::object_cmd_handler(std::vector<std::string_view>& tokens
 
 		auto obj_id_opt = Engine::Object::ObjectManager::Instance().get_object_id(object_UID);
 		if (!obj_id_opt.has_value()) {
-			HUD_UI::Instance().add_string_to_logs_scroll("Object doesn't exist!\n", ERROR_COLOR);
+			HUD_UI::Instance().add_string_to_chat_view("Object doesn't exist!", ERROR_COLOR);
 			return;
 		}
-
 		int count = 0;
 		const auto& object_count = tokens[3];
 		auto [ptr, ec] = std::from_chars(
@@ -91,15 +91,66 @@ void ConsoleController::object_cmd_handler(std::vector<std::string_view>& tokens
 			count
 		);
 		if (ec != std::errc{}) {
-			HUD_UI::Instance().add_string_to_logs_scroll("Invalid object count!\n", ERROR_COLOR);
+			HUD_UI::Instance().add_string_to_chat_view("Invalid object count!", ERROR_COLOR);
 			return;
 		}
-
 		Inventory::Instance().place_item(obj_id_opt.value(), static_cast<uint16_t>(count));
-		HUD_UI::Instance().add_string_to_logs_scroll(std::format("Give {}x of <{}> to <Player>\n", count, object_UID), INFO_COLOR);
+		HUD_UI::Instance().add_string_to_chat_view(std::format("Give {}x of <{}> to <Player>", count, object_UID), INFO_COLOR);
 	}
 	else {
-		HUD_UI::Instance().add_string_to_logs_scroll("Usage: /object give UID count", ERROR_COLOR);
+		HUD_UI::Instance().add_string_to_chat_view("Usage: /object give UID count", ERROR_COLOR);
+		return;
+	}
+}
+
+void ConsoleController::player_stats_cmd_handler(std::vector<std::string_view>& tokens) {
+	if (tokens.size() < 4) {
+		HUD_UI::Instance().add_string_to_chat_view("Usage: /stats STAT_NAME set value", ERROR_COLOR);
+		return;
+	}
+	const auto& t1 = tokens[1];
+	if (t1 == "HP") {
+		const auto& action = tokens[2];
+		if (action != "set") {
+			HUD_UI::Instance().add_string_to_chat_view("Usage: /stats HP set value", ERROR_COLOR);
+			return;
+		}
+		int value = 0;
+		const auto& object_count = tokens[3];
+		auto [ptr, ec] = std::from_chars(
+			object_count.data(),
+			object_count.data() + object_count.size(),
+			value
+		);
+		if (ec != std::errc{}) {
+			HUD_UI::Instance().add_string_to_chat_view("Invalid stat value!", ERROR_COLOR);
+			return;
+		}
+		HUD_UI::Instance().update_HP(value, 100);
+		HUD_UI::Instance().add_string_to_chat_view(std::format("Set HP value to {}", value), INFO_COLOR);
+	}
+	else if (t1 == "MANA") {
+		const auto& action = tokens[2];
+		if (action != "set") {
+			HUD_UI::Instance().add_string_to_chat_view("Usage: /stats MANA set value", ERROR_COLOR);
+			return;
+		}
+		int value = 0;
+		const auto& object_count = tokens[3];
+		auto [ptr, ec] = std::from_chars(
+			object_count.data(),
+			object_count.data() + object_count.size(),
+			value
+		);
+		if (ec != std::errc{}) {
+			HUD_UI::Instance().add_string_to_chat_view("Invalid stat value!", ERROR_COLOR);
+			return;
+		}
+		HUD_UI::Instance().update_MANA(value, 100);
+		HUD_UI::Instance().add_string_to_chat_view(std::format("Set MANA value to {}", value), INFO_COLOR);
+	}
+	else {
+		HUD_UI::Instance().add_string_to_chat_view("Available stats:\nHP, MANA", INFO_COLOR);
 		return;
 	}
 }

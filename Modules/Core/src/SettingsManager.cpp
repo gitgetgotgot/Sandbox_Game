@@ -34,6 +34,15 @@ bool SettingsManager::load_config() {
 	return true;
 }
 
+void SettingsManager::save_config() {
+	std::filesystem::path settings_file_path = "Config/game_config.json";
+	std::filesystem::create_directories("Config");
+
+	std::ofstream config_write(settings_file_path);
+	nlohmann::json j = config;
+	config_write << j.dump(4);
+}
+
 void SettingsManager::load_settings() {
 	mixer_ui.setup_mixer("Core:UI");
 	mixer_music.setup_mixer("Core:Music");
@@ -43,13 +52,15 @@ void SettingsManager::load_settings() {
 	DeviceContext::display.present_mode = static_cast<DisplayController::DisplayPresentMode>(config.screen.present_mode_code);
 	DeviceContext::display.change_resolution(config.screen.width, config.screen.height);
 
-	set_master_volume((float)config.volume.master / 100.0f);
-	set_music_volume((float)config.volume.music / 100.0f);
-	set_sfx_volume((float)config.volume.sfx / 100.0f);
+	set_master_volume(static_cast<float>(config.volume.master) / 100.0f);
+	set_music_volume(static_cast<float>(config.volume.music) / 100.0f);
+	set_sfx_volume(static_cast<float>(config.volume.sfx) / 100.0f);
 }
 
 void SettingsManager::change_resolution() {
 	DeviceContext::display.change_resolution(true);
+	config.screen.width = DeviceContext::display.width;
+	config.screen.height = DeviceContext::display.height;
 }
 
 void SettingsManager::toggle_fullscreen() {
@@ -64,14 +75,17 @@ void SettingsManager::change_present_mode() {
 
 void SettingsManager::set_master_volume(float volume) {
 	Engine::Audio::AudioSystem::Instance().set_master_volume(volume);
+	config.volume.master = static_cast<uint32_t>(volume * 100.0f);
 }
 
 void SettingsManager::set_music_volume(float volume) {
 	mixer_music.set_volume(volume);
+	config.volume.music = static_cast<uint32_t>(volume * 100.0f);
 }
 
 void SettingsManager::set_sfx_volume(float volume) {
 	mixer_sfx.set_volume(volume);
+	config.volume.sfx = static_cast<uint32_t>(volume * 100.0f);
 }
 
 float SettingsManager::get_master_volume() {

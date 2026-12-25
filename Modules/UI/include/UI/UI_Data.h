@@ -30,15 +30,16 @@ namespace Engine::UI {
 	struct UI_Text_Vertex2f {
 		UI_Text_Vertex2f() = default;
 		UI_Text_Vertex2f(float pX, float pY, float UVx, float UVy) {
-			pos.x = pX; pos.y = pY;
+			local_pos.x = pX; local_pos.y = pY;
 			UV.x = UVx; UV.y = UVy;
 		}
 		UI_Text_Vertex2f(float pX, float pY, float UVx, float UVy, glm::vec4 color) {
-			pos.x = pX; pos.y = pY;
+			local_pos.x = pX; local_pos.y = pY;
 			UV.x = UVx; UV.y = UVy;
 			this->color = color;
 		}
-		glm::vec2 pos{ 0.0f };
+		glm::vec2 local_pos{ 0.0f };
+		glm::vec2 global_pos{ 0.0f };
 		glm::vec2 UV{ 0.0f };
 		glm::vec4 color{ 1.0f };
 	};

@@ -24,6 +24,7 @@ private:
 
 	static void help_cmd_handler(std::vector<std::string_view>& tokens);
 	static void object_cmd_handler(std::vector<std::string_view>& tokens);
+	static void player_stats_cmd_handler(std::vector<std::string_view>& tokens);
 	
 	using CommandHandler = void(*)(std::vector<std::string_view>&);
 	std::unordered_map<std::string, CommandHandler> command_handlers;

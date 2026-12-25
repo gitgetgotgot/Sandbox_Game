@@ -121,7 +121,7 @@ bool DeviceContext::init_main_window() {
         }
     }
 
-    display.window = glfwCreateWindow(1920, 1080, "2D Sandbox", NULL, NULL);
+    display.window = glfwCreateWindow(1280, 720, "2D Sandbox", NULL, NULL);
     if (!display.window) {
         Engine::Util::Logger::Log("Failed to create GLFW window!");
         return false;
@@ -153,7 +153,10 @@ bool DeviceContext::init_main_window() {
     }
 
     glfwSetWindowAspectRatio(display.window, 16, 9);
-    display.update_resolution_callback(1920, 1080);
+    display.update_resolution_callback(1280, 720);
+
+    setup_GLFW_callbacks();
+    if (display.setup_monitor_video_modes() == false) return false;
     return true;
 }
 
@@ -263,7 +266,7 @@ bool DeviceContext::create_vulkan_instance() {
     app_info.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
     app_info.pEngineName = "Custom 2D Engine";
     app_info.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-    app_info.apiVersion = VK_API_VERSION_1_2; // или 1.3 в зависимости от ваших потребностей
+    app_info.apiVersion = VK_API_VERSION_1_2; // or newer
 
     VkInstanceCreateInfo create_info{};
     create_info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;

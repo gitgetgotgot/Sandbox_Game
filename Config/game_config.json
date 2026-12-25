@@ -1,14 +1,14 @@
 {
-  "screen": {
-    "width": 2560,
-    "height": 1440,
-    "present_mode_code": 1,
-    "fullscreen": false
-  },
-  "volume": {
-    "master": 90,
-    "music": 75,
-    "sfx": 60
-  },
-  "renderer": "OpenGL"
+    "renderer": "OpenGL",
+    "screen": {
+        "fullscreen": false,
+        "height": 1440,
+        "present_mode_code": 1,
+        "width": 2560
+    },
+    "volume": {
+        "master": 100,
+        "music": 100,
+        "sfx": 100
+    }
 }

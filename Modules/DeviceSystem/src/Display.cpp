@@ -98,9 +98,8 @@ void DisplayController::change_resolution(bool next) {
 }
 
 void DisplayController::change_resolution(uint32_t width, uint32_t height) {
-    uint32_t index = 0;
     uint32_t size = video_modes.size();
-    for (; index < size; ++index) {
+    for (uint32_t index = 0; index < size; ++index) {
         DisplayVideoMode& res = video_modes[index];
         if (res.width == width && res.height == height) {
             current_video_mode = index;

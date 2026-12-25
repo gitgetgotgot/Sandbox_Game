@@ -1,4 +1,5 @@
 #pragma once
+#include "UI/UI_Object.h"
 #include "UI/UI_Comp_Ptr.h"
 #include "UI/Widgets/Image.h"
 #include "UI/Widgets/SDF_Text.h"
@@ -20,6 +21,7 @@ namespace Engine::UI {
 		std::string& get_input_text() const;
 		bool in_focus() const;
 		void lose_focus();
+		void clear_text();
 
 		void _update_cursor();
 		void _on_focus_get();
@@ -33,6 +35,9 @@ namespace Engine::UI {
 		UI_Component_Ptr<SDF_Text> field_text;
 		UI_Component_Ptr<Image> field_cursor;
 	private:
+		UI_Obj_Ptr field_obj;
+		UI_Obj_Ptr field_text_obj;
+		UI_Obj_Ptr field_cursor_obj;
 		float cursor_initial_x_pos;
 		float current_cursor_cd = 0.0f;
 		uint16_t cursor_position = 0;

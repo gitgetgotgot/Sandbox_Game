@@ -33,7 +33,7 @@ void Engine::UI::Canvas::update_child_object(UI_Object& object, UI_RenderContext
 	if (comp) {
 		UI_ComponentBase* base_comp = static_cast<UI_ComponentBase*>(comp->component);
 		const bool is_renderable = base_comp->render_type != UI_Render_Type::UI_NONE;
-		const bool is_interactable = base_comp->is_interactable;
+		const bool is_interactable = base_comp->flags & UI_ComponentBase::CompFlags::Interactable;
 
 		const glm::vec2& pos = object.transform.global_pos + ctx.content_offsets[state.content_offset_id];
 		const bool is_inside_clip_rect_area = ctx.clip_rects[state.clip_rect_id].overlaps_with_box(pos, object.transform.size);
@@ -42,7 +42,7 @@ void Engine::UI::Canvas::update_child_object(UI_Object& object, UI_RenderContext
 			if (is_interactable) {
 				ctx.hit_queue.emplace_back(comp->component, state.clip_rect_id, state.content_offset_id);
 			}
-			if (is_renderable && base_comp->is_visible) {
+			if (is_renderable && base_comp->flags & UI_ComponentBase::CompFlags::Visible) {
 				comp->vt->update_buffer_data(comp->component, ctx, state);
 			}
 			if (base_comp->type == UI_Component_Type::UI_PANEL) {

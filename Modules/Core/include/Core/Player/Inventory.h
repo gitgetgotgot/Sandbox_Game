@@ -48,7 +48,7 @@ private:
 	Engine::Resource::InventorySlot items[INVENTORY_SIZE] = {};
 	Engine::Resource::InventorySlot cursor_item;
 	Engine::Resource::InventorySlot* active_chest_items_ptr = nullptr;
-	int selected_craftable_item_id = 0;
+	int selected_craftable_item_id = -1;
 	uint32_t selected_craftable_item_index = 0;
 	Engine::Util::CoroutineTask hold_craft_task;
 	bool hold_crafting = false;

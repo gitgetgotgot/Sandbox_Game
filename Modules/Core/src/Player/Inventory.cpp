@@ -23,6 +23,7 @@ void Inventory::init() {
 		Inventory_UI::Instance().update_slot_item(i, SlotType::BaseSlot, item.item_id, item.amount);
 	}
 	HUD_UI::Instance().change_selected_item_pos(0, items[0].item_id);
+	CraftSystem::Instance().notify_update();
 }
 
 void Inventory::toggle_inventory() {

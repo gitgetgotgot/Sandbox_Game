@@ -79,9 +79,10 @@ bool Engine::UI::UI_System::init() {
 	}
 
 	sdf_text_vl = EG::Renderer::instance->create_VertexLayout(ec);
-	sdf_text_vl->add_attribute(0, EG::VertexAttributeType::FLOAT_VEC2, sizeof(UI_Text_Vertex2f), offsetof(UI_Text_Vertex2f, pos));
-	sdf_text_vl->add_attribute(1, EG::VertexAttributeType::FLOAT_VEC2, sizeof(UI_Text_Vertex2f), offsetof(UI_Text_Vertex2f, UV));
-	sdf_text_vl->add_attribute(2, EG::VertexAttributeType::FLOAT_VEC4, sizeof(UI_Text_Vertex2f), offsetof(UI_Text_Vertex2f, color));
+	sdf_text_vl->add_attribute(0, EG::VertexAttributeType::FLOAT_VEC2, sizeof(UI_Text_Vertex2f), offsetof(UI_Text_Vertex2f, local_pos));
+	sdf_text_vl->add_attribute(1, EG::VertexAttributeType::FLOAT_VEC2, sizeof(UI_Text_Vertex2f), offsetof(UI_Text_Vertex2f, global_pos));
+	sdf_text_vl->add_attribute(2, EG::VertexAttributeType::FLOAT_VEC2, sizeof(UI_Text_Vertex2f), offsetof(UI_Text_Vertex2f, UV));
+	sdf_text_vl->add_attribute(3, EG::VertexAttributeType::FLOAT_VEC4, sizeof(UI_Text_Vertex2f), offsetof(UI_Text_Vertex2f, color));
 
 	sdf_text_vb = EG::Renderer::instance->create_VertexBuffer(ec);
 	sdf_text_vb->set_data(nullptr, MAX_SDF_TEXT_VERTEX_SIZE * sizeof(UI_Text_Vertex2f) * 2, EG::VertexBuffer::USAGE_DYNAMIC); // double size for double buffers

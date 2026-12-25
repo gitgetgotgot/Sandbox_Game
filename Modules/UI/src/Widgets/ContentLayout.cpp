@@ -19,6 +19,10 @@ void Engine::UI::ContentLayout::set_grid_size(uint32_t rows, uint32_t columns) {
 	this->rows = rows;
 }
 
+void Engine::UI::ContentLayout::set_auto_scroll_on_update(AutoScroll auto_scroll) {
+	this->auto_scroll = auto_scroll;
+}
+
 void Engine::UI::ContentLayout::set_content_active_count(uint32_t count) {
 	content_is_updated = true;
 	const uint32_t active_size = count > current_content_size ? current_content_size : count;
@@ -61,6 +65,10 @@ void Engine::UI::ContentLayout::set_content_active_count(uint32_t count) {
 	if (content_offset.y > current_max_content_offset.y) content_offset.y = current_max_content_offset.y;
 	visible_part_value.x = tr.size.x / total_content_width;
 	visible_part_value.y = tr.size.y / total_content_height;
+
+	if (auto_scroll != 0) {
+		apply_auto_scroll();
+	}
 }
 
 void Engine::UI::ContentLayout::update_content() {
@@ -153,6 +161,10 @@ void Engine::UI::ContentLayout::update_content() {
 
 		visible_part_value.x = tr.size.x / total_content_width;
 		visible_part_value.y = tr.size.y / total_content_height;
+
+		if (auto_scroll != 0) {
+			apply_auto_scroll();
+		}
 	}
 }
 
@@ -165,10 +177,27 @@ void Engine::UI::ContentLayout::mark_as_updated() {
 	content_is_updated = true;
 }
 
+
+
 void Engine::UI::ContentLayout::_set_normalized_offset_x(float value) {
 	content_offset.x = value * current_max_content_offset.x;
 }
 
 void Engine::UI::ContentLayout::_set_normalized_offset_y(float value) {
 	content_offset.y = value * current_max_content_offset.y;
+}
+
+void Engine::UI::ContentLayout::apply_auto_scroll() {
+	if (auto_scroll & AutoScroll::Top) {
+		content_offset.y = 0.0f;
+	}
+	else if (auto_scroll & AutoScroll::Bottom) {
+		content_offset.y = current_max_content_offset.y;
+	}
+	if (auto_scroll & AutoScroll::Left) {
+		content_offset.x = 0.0f;
+	}
+	else if (auto_scroll & AutoScroll::Right) {
+		content_offset.x = current_max_content_offset.x;
+	}
 }

@@ -37,4 +37,5 @@ private:
 
 	Engine::Util::TextBufferBuilder text_builder;
 	Engine::Audio::AudioSource button_click_sound;
+	bool settings_changed = false;
 };

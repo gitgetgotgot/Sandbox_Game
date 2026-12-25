@@ -13,6 +13,10 @@ void SettingsPage::update() {
 
 void SettingsPage::enable(bool state) {
 	canvas->is_enabled = state;
+	if (!state && settings_changed) { // exit settings after any changes --> save config in file
+		SettingsManager::Instance().save_config();
+		settings_changed = false;
+	}
 }
 
 void SettingsPage::set_page_layer_index(uint32_t layer_index) {
@@ -141,6 +145,7 @@ void SettingsPage::change_resolution() {
 	text_builder.add_text("Resolution: ").add_int(mode.width).add_text("x").add_int(mode.height);
 	resolution_text->set_text(text_builder.data());
 	text_builder.reset();
+	settings_changed = true;
 }
 
 void SettingsPage::toggle_fullscreen() {
@@ -150,6 +155,7 @@ void SettingsPage::toggle_fullscreen() {
 		fullscreen_text->set_text("Fullscreen: ON");
 	else
 		fullscreen_text->set_text("Fullscreen: OFF");
+	settings_changed = true;
 }
 
 void SettingsPage::change_present_mode() {
@@ -162,16 +168,20 @@ void SettingsPage::change_present_mode() {
 		vsync_text->set_text("V-Sync: Double");
 	else
 		vsync_text->set_text("V-Sync: Triple");
+	settings_changed = true;
 }
 
 void SettingsPage::set_master_volume(float volume) {
 	SettingsManager::Instance().set_master_volume(volume);
+	settings_changed = true;
 }
 
 void SettingsPage::set_music_volume(float volume) {
 	SettingsManager::Instance().set_music_volume(volume);
+	settings_changed = true;
 }
 
 void SettingsPage::set_sfx_volume(float volume) {
 	SettingsManager::Instance().set_sfx_volume(volume);
+	settings_changed = true;
 }

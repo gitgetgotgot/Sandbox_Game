@@ -12,20 +12,19 @@ namespace Engine::UI {
 		friend class InputField;
 	public:
 		enum TextMask : uint8_t {
-			TEXT_CLEAN = 0,
-			TEXT_TRANSFORM = 1 << 0,
-			TEXT_COLOR = 1 << 1
+			CLEAN = 0,
+			TRANSFORM = 1 << 0,
+			COLOR = 1 << 1,
+			TEXT = 1 << 2
 		};
 		enum TextAlign : uint8_t {
 			BottomLeft = 0b00'100'100, BottomCenter = 0b00'100'010, BottomRight = 0b00'100'001,
 			MiddleLeft = 0b00'010'100, MiddleCenter = 0b00'010'010, MiddleRight = 0b00'010'001,
 			TopLeft	   = 0b00'001'100, TopCenter	= 0b00'001'010, TopRight	= 0b00'001'001
 		};
-		enum TextWidgetAdapt : uint8_t {
-			NoAdaptation     = 0b00'000'000,
-			WidthAdaptation  = 0b00'000'010,
-			HeightAdaptation = 0b00'000'001,
-			FullAdaptation   = 0b00'000'011
+		enum TextFlags : uint8_t {
+			WidgetSizeAdapt = 1 << 0,
+			UseWrap = 1 << 1
 		};
 
 		SDF_Text() = default;
@@ -36,21 +35,23 @@ namespace Engine::UI {
 		void _update_buffer_data(UI_RenderContext& c, UI_RenderState& s);
 		void _update_data();
 
-		void set_text(std::string& text);
+		void set_text(const std::string& text);
 		void set_text(std::string_view text);
 		void set_text(const char* text);
 		void set_text_height(float height);
 		void set_color(float r, float g, float b, float a);
 		void set_color(const glm::vec4& color);
 		void set_alignment(TextAlign alignment);
-		void set_widget_size_adaptation(TextWidgetAdapt adaptation);
+		void set_widget_size_adapt(bool state);
+		void set_wrap(bool state);
 		void force_update();
 
 		std::string text{};
 		glm::vec4 color{ 1.0f };
+		glm::vec2 measured_size{ 0.0f };
 		float text_height = 0.1f;
 		TextAlign alignment = TextAlign::MiddleLeft;
-		TextWidgetAdapt adaptation = TextWidgetAdapt::NoAdaptation; //changes widget transform's height & width during update
+		uint8_t text_flags = 0;
 		uint16_t text_font_id = 0; //default font is 0
 	private:
 		std::vector<UI_Text_Vertex2f> text_vertices;

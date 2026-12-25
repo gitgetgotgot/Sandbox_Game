@@ -10,114 +10,89 @@ void Engine::UI::SDF_Text::_update_buffer_data(UI_RenderContext& c, UI_RenderSta
 }
 
 void Engine::UI::SDF_Text::_update_data() {
-	if (!is_dirty) return;
-	is_dirty = false;
+	if (!(flags & CompFlags::Dirty)) return;
+	flags &= ~CompFlags::Dirty;
 	if (text.empty()) return;
 	
 	UI_Object* obj = UI_ObjectManager::Instance().get(object_id);
+	UI_Transform& tr = obj->transform;
 
-	if (dirty_mask & TextMask::TEXT_TRANSFORM) {
-		UI_Transform& tr = obj->transform;
+	if (dirty_mask & TextMask::TEXT) {
 		Engine::Resource::Font& font = Engine::Resource::FontManager::Instance().get_font(text_font_id);
 		size_t text_size = text.size();
 
 		// get text lines
 		std::vector<TextLineInfo> text_lines;
 
-		if (adaptation & TextWidgetAdapt::WidthAdaptation) {
-			float max_line_width = 0.0f;
-			float current_line_width = 0.0f;
-			uint32_t line_start_index = 0;
-			for (uint32_t i = 0; i < text_size; ++i) {
-				const char& c = text[i];
-				if (c == '\0') { //just for safety
-					text_size = i;
-					text.erase(i);
-					break;
-				}
-				if (c == ' ' || c == '\t') { // SPACE or TAB found
-					if (c == '\t')
-						current_line_width += 4.0f * font.glyphsData[0].advance_normalized * text_height; //use 4 times space advance
-					else
-						current_line_width += font.glyphsData[0].advance_normalized * text_height; //use space advance
-				}
-				else if (c == '\n') { //end of line or string -> place new line
-					text_lines.emplace_back(TextLineInfo{ std::string_view(text.begin() + line_start_index, text.begin() + i), current_line_width });
-					max_line_width = current_line_width > max_line_width ? current_line_width : max_line_width;
-					current_line_width = 0.0f;
-					line_start_index = i + 1;
-				}
-				else { // any other glyph -> just take its advance and add to part_length
-					current_line_width += font.glyphsData[(uint32_t)c - 32U].advance_normalized * text_height;
-				}
+		const float MAX_LINE_LENGTH = text_flags & TextFlags::UseWrap ? tr.size.x : std::numeric_limits<float>().max();
+		float max_line_width = 0.0f;
+		
+		uint32_t line_start_index = 0;
+		uint32_t last_part_end_index = 0;
+		float current_line_length = 0.0f;
+		float last_part_length = 0.0f;
+		for (uint32_t i = 0; i < text_size; ++i) {
+			const char& c = text[i];
+			if (c == '\0') { //just for safety
+				text_size = i;
+				text.erase(i);
+				break;
 			}
-			if (line_start_index < text_size) {
-				text_lines.emplace_back(TextLineInfo{ std::string_view(text.begin() + line_start_index, text.begin() + text_size), current_line_width });
-			}
-			tr.set_width(max_line_width + 0.02f); //set widget width as its text max width + some offset (optional)
-		}
-		else {
-			const float MAX_LINE_LENGTH = tr.size.x;
-			uint32_t line_start_index = 0;
-			uint32_t last_part_end_index = 0;
-			float current_line_length = 0.0f;
-			float last_part_length = 0.0f;
-			for (uint32_t i = 0; i < text_size; ++i) {
-				const char& c = text[i];
-				if (c == '\0') { //just for safety
-					text_size = i;
-					text.erase(i);
-					break;
-				}
-				if (c == ' ' || c == '\t') { // SPACE or TAB found -> last_part_length is known
-					if (c == '\t')
-						last_part_length += 4.0f * font.glyphsData[0].advance_normalized * text_height; //use 4 times space advance
-					else
-						last_part_length += font.glyphsData[0].advance_normalized * text_height; //use space advance
+			if (c == ' ' || c == '\t') { // SPACE or TAB found -> last_part_length is known
+				if (c == '\t')
+					last_part_length += 4.0f * font.glyphsData[0].advance_normalized * text_height; //use 4 times space advance
+				else
+					last_part_length += font.glyphsData[0].advance_normalized * text_height; //use space advance
 
-					current_line_length += last_part_length;
-					last_part_length = 0.0f;
-					last_part_end_index = i; // remember end index of part where TAB or SPACE is located currently
-				}
-				else if (c == '\n') { //end of line or string -> place new line
-					current_line_length += last_part_length;
-					text_lines.emplace_back(TextLineInfo{ std::string_view(text.begin() + line_start_index, text.begin() + i), current_line_length });
-					current_line_length = 0.0f;
-					last_part_length = 0.0f;
-					line_start_index = i + 1;
-				}
-				else { // any other glyph -> just take its advance and add to part_length
-					last_part_length += font.glyphsData[(uint32_t)c - 32U].advance_normalized * text_height;
-				}
-
-				if (current_line_length > 0.0f && current_line_length + last_part_length >= MAX_LINE_LENGTH) {
-					text_lines.emplace_back(TextLineInfo{ std::string_view(text.begin() + line_start_index, text.begin() + last_part_end_index), current_line_length });
-					line_start_index = last_part_end_index + 1;
-					current_line_length = 0.0f;
-				}
-			}
-			if (line_start_index < text_size) {
 				current_line_length += last_part_length;
-				text_lines.emplace_back(TextLineInfo{ std::string_view(text.begin() + line_start_index, text.begin() + text_size), current_line_length });
+				last_part_length = 0.0f;
+				last_part_end_index = i; // remember end index of part where TAB or SPACE is located currently
+			}
+			else if (c == '\n') { //end of line or string -> place new line
+				current_line_length += last_part_length;
+				text_lines.emplace_back(TextLineInfo{ std::string_view(text.begin() + line_start_index, text.begin() + i), current_line_length });
+				max_line_width = current_line_length > max_line_width ? current_line_length : max_line_width;
+				current_line_length = 0.0f;
+				last_part_length = 0.0f;
+				line_start_index = i + 1;
+			}
+			else { // any other glyph -> just take its advance and add to part_length
+				last_part_length += font.glyphsData[(uint32_t)c - 32U].advance_normalized * text_height;
+			}
+
+			if (current_line_length > 0.0f && current_line_length + last_part_length >= MAX_LINE_LENGTH) {
+				text_lines.emplace_back(TextLineInfo{ std::string_view(text.begin() + line_start_index, text.begin() + last_part_end_index), current_line_length });
+				line_start_index = last_part_end_index + 1;
+				max_line_width = current_line_length > max_line_width ? current_line_length : max_line_width;
+				current_line_length = 0.0f;
 			}
 		}
-
+		if (line_start_index < text_size) {
+			current_line_length += last_part_length;
+			text_lines.emplace_back(TextLineInfo{ std::string_view(text.begin() + line_start_index, text.begin() + text_size), current_line_length });
+			max_line_width = current_line_length > max_line_width ? current_line_length : max_line_width;
+		}
 		// count total text height and resize widget logic height if needed
 		const float text_line_height = (font.ascender - font.descender) * text_height;
 		const float text_TOTAL_HEIGHT = text_lines.size() * text_line_height;
-		if (adaptation & TextWidgetAdapt::HeightAdaptation) {
-			tr.set_height(text_TOTAL_HEIGHT + 0.02f); //set widget height as its text height + some offset (optional)
+		measured_size = { max_line_width, text_TOTAL_HEIGHT };
+		
+		if (text_flags & TextFlags::WidgetSizeAdapt) {
+			if (text_flags & TextFlags::UseWrap)
+				tr.size = { MAX_LINE_LENGTH, text_TOTAL_HEIGHT };
+			else
+				tr.size = { max_line_width, text_TOTAL_HEIGHT };
 		}
 
-		const float start_global_x = tr.global_pos.x + tr.size.x * (0.5f - tr.pivot.x);
-		const float start_global_y = tr.global_pos.y + tr.size.y * (0.5f - tr.pivot.y);
+		const float start_global_x = tr.size.x * (0.5f - tr.pivot.x);
+		const float start_global_y = tr.size.y * (0.5f - tr.pivot.y);
 		float start_y, start_x;
 		float x0, x1, y0, y1;
 		float x_offset = 0;
 		float y_offset = 0;
 
-		// change buffer capacity if needed
-		if (text_vertices.capacity() < text_size * 4) {
+		// resize buffer if needed
+		if (text_vertices.size() < text_size * 4) {
 			text_vertices.resize(text_size * 4 + 40);
 		}
 
@@ -159,55 +134,63 @@ void Engine::UI::SDF_Text::_update_data() {
 				y0 = start_y + y_offset + (glyph.bearingY_normalized - glyph.height_normalized) * text_height;
 				y1 = y0 + glyph.height_normalized * text_height;
 
-				v_buf->pos = { x0, y0 }; v_buf->UV = { glyph.U0, glyph.V0 }; v_buf++->color = color;
-				v_buf->pos = { x0, y1 }; v_buf->UV = { glyph.U0, glyph.V1 }; v_buf++->color = color;
-				v_buf->pos = { x1, y1 }; v_buf->UV = { glyph.U1, glyph.V1 }; v_buf++->color = color;
-				v_buf->pos = { x1, y0 }; v_buf->UV = { glyph.U1, glyph.V0 }; v_buf++->color = color;
+				v_buf[0].local_pos = { x0, y0 }; v_buf[0].UV = { glyph.U0, glyph.V0 }; v_buf[0].color = color; v_buf[0].global_pos = tr.global_pos;
+				v_buf[1].local_pos = { x0, y1 }; v_buf[1].UV = { glyph.U0, glyph.V1 }; v_buf[1].color = color; v_buf[1].global_pos = tr.global_pos;
+				v_buf[2].local_pos = { x1, y1 }; v_buf[2].UV = { glyph.U1, glyph.V1 }; v_buf[2].color = color; v_buf[2].global_pos = tr.global_pos;
+				v_buf[3].local_pos = { x1, y0 }; v_buf[3].UV = { glyph.U1, glyph.V0 }; v_buf[3].color = color; v_buf[3].global_pos = tr.global_pos;
+				v_buf += 4;
 
 				x_offset += text_height * glyph.advance_normalized;
 			}
 			y_offset -= text_line_height;
 		}
 	}
-	else if (dirty_mask & TextMask::TEXT_COLOR) {
+	else if (dirty_mask & TextMask::TRANSFORM) { // update global_pos only if text was not updated
 		UI_Text_Vertex2f* v_buf = text_vertices.data();
 		size_t size = text.size() * 4;
-		for (size_t i = 0; i < size; i++) {
+		for (size_t i = 0; i < size; ++i) {
+			v_buf++->global_pos = tr.global_pos;
+		}
+	}
+	if (dirty_mask & TextMask::COLOR) {
+		UI_Text_Vertex2f* v_buf = text_vertices.data();
+		size_t size = text.size() * 4;
+		for (size_t i = 0; i < size; ++i) {
 			v_buf++->color = color;
 		}
 	}
 
-	dirty_mask = TextMask::TEXT_CLEAN;
+	dirty_mask = TextMask::CLEAN;
 }
 
-void Engine::UI::SDF_Text::set_text(std::string& text) {
+void Engine::UI::SDF_Text::set_text(const std::string& text) {
 	this->text = text;
 	mark_dirty();
-	dirty_mask |= TextMask::TEXT_TRANSFORM;
+	dirty_mask |= TextMask::TEXT;
 }
 
 void Engine::UI::SDF_Text::set_text(std::string_view text) {
 	this->text = text;
 	mark_dirty();
-	dirty_mask |= TextMask::TEXT_TRANSFORM;
+	dirty_mask |= TextMask::TEXT;
 }
 
 void Engine::UI::SDF_Text::set_text(const char* text) {
 	this->text = text;
 	mark_dirty();
-	dirty_mask |= TextMask::TEXT_TRANSFORM;
+	dirty_mask |= TextMask::TEXT;
 }
 
 void Engine::UI::SDF_Text::set_text_height(float height) {
 	text_height = height;
 	mark_dirty();
-	dirty_mask |= TextMask::TEXT_TRANSFORM;
+	dirty_mask |= TextMask::TEXT;
 }
 
 void Engine::UI::SDF_Text::set_color(float r, float g, float b, float a) {
 	color.x = r; color.y = g; color.z = b; color.w = a;
 	mark_dirty();
-	dirty_mask |= TextMask::TEXT_COLOR;
+	dirty_mask |= TextMask::COLOR;
 }
 
 void Engine::UI::SDF_Text::set_color(const glm::vec4& color) {
@@ -217,31 +200,38 @@ void Engine::UI::SDF_Text::set_color(const glm::vec4& color) {
 void Engine::UI::SDF_Text::set_alignment(TextAlign alignment) {
 	this->alignment = alignment;
 	mark_dirty();
-	dirty_mask |= TextMask::TEXT_TRANSFORM;
+	dirty_mask |= TextMask::TEXT;
 }
 
-void Engine::UI::SDF_Text::set_widget_size_adaptation(TextWidgetAdapt adaptation) {
-	this->adaptation = adaptation;
-	//mark_dirty();
-	//dirty_mask |= TextMask::TEXT_TRANSFORM;
+void Engine::UI::SDF_Text::set_widget_size_adapt(bool state) {
+	if (state) text_flags |= TextFlags::WidgetSizeAdapt;
+	else text_flags &= ~TextFlags::WidgetSizeAdapt;
+	mark_dirty();
+	dirty_mask |= TextMask::TEXT;
+}
+
+void Engine::UI::SDF_Text::set_wrap(bool state) {
+	if (state) text_flags |= TextFlags::UseWrap;
+	else text_flags &= ~TextFlags::UseWrap;
+	mark_dirty();
+	dirty_mask |= TextMask::TEXT;
 }
 
 void Engine::UI::SDF_Text::force_update() {
-	// each is updated only if they are dirty
+	flags |= CompFlags::Dirty;
 	_update_data();
-	UI_ObjectManager::Instance().get(object_id)->transform.force_update();
 }
 
 void Engine::UI::SDF_Text::add_char_to_text(const char c, uint32_t pos) {
 	text.insert(text.begin() + pos, c);
 	mark_dirty();
-	dirty_mask |= TextMask::TEXT_TRANSFORM;
+	dirty_mask |= TextMask::TEXT;
 }
 
 void Engine::UI::SDF_Text::remove_char_from_text(uint32_t pos) {
 	text.erase(text.begin() + pos);
 	mark_dirty();
-	dirty_mask |= TextMask::TEXT_TRANSFORM;
+	dirty_mask |= TextMask::TEXT;
 }
 
 float Engine::UI::SDF_Text::get_char_offset(uint32_t char_index) {

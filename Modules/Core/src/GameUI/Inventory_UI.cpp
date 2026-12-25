@@ -4,13 +4,13 @@
 #include <Core/System/CraftingSystem.h>
 #include <Core/System/Craft.h>
 #include <UI/Widgets/Button.h>
+#include <UI/UI_Creator.h>
+#include <UI/UI_ObjectManager.h>
 #include <Resources/Sprite.h>
 #include <DeviceSystem/DeviceContext.h>
 #include <Objects/ObjectManager.h>
 #include <Utility/TimeManager.h>
 #include <Utility/Co_Awaitables.h>
-#include <print>
-#include <UI/UI_Creator.h>
 
 void Inventory_UI::update() {
 	if (captured_item.obj->is_enabled) {
@@ -59,14 +59,11 @@ void Inventory_UI::show_tooltip(Engine::UI::UI_Obj_Ptr slot, uint16_t slot_index
 	float x = tr.global_pos.x + tr.size.x * 0.5f;
 	float y = tr.global_pos.y + tr.size.y * 0.5f;
 
-	//std::print("Test is dirty: {}\n", tooltip.text->_is_dirty());
-
-	tooltip.obj->transform.set_local_pos(x, y);
-	//tooltip.obj->transform.force_update();
-
-	//std::print("Test is dirty: {}\n", tooltip.text->_is_dirty());
+	// force update text to update local text, then update parent's transform
 	tooltip.text->set_text(object->name);
-	//tooltip.text->force_update();
+	tooltip.text->force_update();
+	tooltip.obj->transform.set_local_pos(x, y);
+	tooltip.obj->transform.set_size(tooltip.text->measured_size + 0.05f);
 }
 
 void Inventory_UI::hide_tooltip() {
@@ -147,8 +144,8 @@ void Inventory_UI::setup_slots(
 				0, glm::vec2(slot_item_size), glm::vec2(0.0f)
 			);
 			auto slot_item_image = slot_item->get_component<Engine::UI::Image>();
-			slot_item_image->is_interactable = true;
-			slot_item_image->blocks_input = true;
+			slot_item_image->set_interactable(true);
+			slot_item_image->set_block_input(true);
 
 			auto* slot_script = slot_item->add_component_behaviour<SlotScript>();
 			slot_script->set_slot_obj(slot);
@@ -233,7 +230,7 @@ void Inventory_UI::setup_tooltip() {
 	tooltip_text_obj->transform.set_pivot(0.0f, 1.0f);
 	tooltip.icon = tooltip.obj->get_component<Engine::UI::Image>();
 	tooltip.text = tooltip_text_obj->get_component<Engine::UI::SDF_Text>();
-	//tooltip.text->set_widget_size_adaptation(Engine::UI::SDF_Text::TextWidgetAdapt::HeightAdaptation);
+	tooltip.text->set_widget_size_adapt(true);
 
 	canvas->add_object(tooltip.obj);
 }
@@ -241,10 +238,10 @@ void Inventory_UI::setup_tooltip() {
 void Inventory_UI::setup_captured_item() {
 	uint32_t unknown_object_sprite_id = Engine::Resource::SpriteManager::Instance().get_sprite_id("Core:UnknownItem").value();
 	captured_item.obj = Engine::UI::UI_Creator::create_image(
-		unknown_object_sprite_id, glm::vec2(slot_item_size), glm::vec2(0.0f)
+		unknown_object_sprite_id, glm::vec2(slot_item_size * 1.5f), glm::vec2(0.0f)
 	);
 	auto captured_item_text_obj = Engine::UI::UI_Creator::create_SDF_text(
-		glm::vec2(slot_size), glm::vec2(0.0f), "9999", 0.04f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::BottomLeft
+		glm::vec2(slot_size * 1.5f), glm::vec2(0.0f), "9999", 0.06f, glm::vec4(1.0f), Engine::UI::SDF_Text::TextAlign::BottomLeft
 	);
 	captured_item.obj.add_child(captured_item_text_obj);
 	captured_item.icon = captured_item.obj->get_component<Engine::UI::Image>();
@@ -285,6 +282,7 @@ void Inventory_UI::setup_armor_tab() {
 void Inventory_UI::setup_craft_tab() {
 	craft_tab.setup();
 	canvas->add_object(craft_tab.obj);
+	craft_tab.obj->is_enabled = false;
 }
 
 void Inventory_UI::setup_handbook_tab() {

@@ -16,7 +16,6 @@ public:
 private:
 	bool init_MainWindow();
 	bool init_GraphicsAPI();
-	bool init_input();
 	bool init_main_resources();
 	void loading_update();
 	void gameplay_update();
