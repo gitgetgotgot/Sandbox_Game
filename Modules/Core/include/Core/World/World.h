@@ -55,12 +55,14 @@ public:
 	void load_chunk_buffer(uint32_t chunk_world_x, uint32_t chunk_world_y, uint32_t chunk_buffer_index);
 	void load_chunk_buffers(int x_move, int y_move);
 
-	void process_LB_click();
-	void process_RB_click();
-	void process_scrollwheel();
+	void process_LMB_click();
+	void process_RMB_click();
+	bool try_world_object_interaction();
 
 	bool place_tile(uint32_t world_x, uint32_t world_y, uint16_t tile_id);
 	bool destroy_tile(uint32_t world_x, uint32_t world_y);
+	bool place_wall(uint32_t world_x, uint32_t world_y, uint16_t wall_id);
+	bool destroy_wall(uint32_t world_x, uint32_t world_y);
 private:
 	uint16_t width = 0, height = 0;
 	WorldSlot* world_slots = nullptr;

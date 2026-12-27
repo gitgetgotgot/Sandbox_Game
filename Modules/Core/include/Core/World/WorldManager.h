@@ -14,6 +14,7 @@ public:
     void load_world(const std::filesystem::path& save_file_path);
     void save_world();
     void free_world_data();
+    World* get_active_world() const { return active_world; }
 
     void switch_active_world(const std::string& name);
     void update_active_world_buffers();

@@ -26,5 +26,5 @@ namespace Engine::Object {
 		uint32_t use_mana_cost = 0;
 	};
 
-	class WeaponInfoFactory : public ObjectInfoFactory<WeaponInfo, ObjectType::isWeapon> {};
+	class WeaponInfoFactory : public ObjectInfoFactory<WeaponInfo, ObjectType::Weapon> {};
 }

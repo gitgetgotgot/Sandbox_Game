@@ -1,4 +1,6 @@
 #include "Core/World/World.h"
+#include "Core/Player/Inventory.h"
+#include "Core/ObjectActions/ObjectActionTable.h"
 #include <DeviceSystem/DeviceContext.h>
 #include <Utility/TimeManager.h>
 #include <Utility/Logger.h>
@@ -137,8 +139,7 @@ void World::update() {
 	if (!DeviceContext::input_is_focused_by_UI()) {
 		//update camera pos
 		float v_multiplier = 1.0f;
-		if (DeviceContext::keyBoard.key_is_held(Key::KeyLeftShift))
-			v_multiplier = 10.0f;
+		if (DeviceContext::keyBoard.key_is_held(Key::KeyLeftShift)) v_multiplier = 10.0f;
 		if (DeviceContext::keyBoard.key_is_held(Key::KeyW)) {
 			main_camera.pos.y += speed * Engine::Util::TimeManager::deltaTime * v_multiplier;
 		}
@@ -184,23 +185,11 @@ void World::update() {
 	uint32_t camera_chunk_y = uint32_t(main_camera.pos.y) / CHUNK_SIZE;
 	update_chunks(camera_chunk_x, camera_chunk_y);
 
-	if (DeviceContext::keyBoard.key_is_pressed(Key::KeyP)) {
-		//CoreEntity::EntitySystem::get_instance()->spawn_entity(0, main_camera.pos);
-	}
 	//CoreEntity::EntitySystem::Instance().update();
 
-	if (DeviceContext::keyBoard.key_is_pressed(Key::KeyE)) {
-		//main_player_ptr->inventory.toggle_inventory();
-	}
-	//main_player_ptr->inventory.update();
-
 	if (!DeviceContext::mouse.blocked_by_UI) {
-		if (DeviceContext::mouse.lb_is_pressed())
-			process_LB_click();
-		if (DeviceContext::mouse.rb_is_pressed())
-			process_RB_click();
-		if (DeviceContext::mouse.wheel_offset != 0.0f)
-			process_scrollwheel();
+		if (DeviceContext::mouse.lb_is_pressed()) process_LMB_click();
+		if (DeviceContext::mouse.rb_is_pressed()) process_RMB_click();
 	}
 }
 
@@ -305,7 +294,7 @@ void World::load_chunk_buffer(uint32_t chunk_world_x, uint32_t chunk_world_y, ui
 	for (int x = startX; x < lastX; x++) {
 		for (int y = startY; y < lastY; y++) {
 			slot = &world_slots[y * width + x];
-			if (slot->tile_id == 0) {
+			if (slot->tile_id == 0 || slot->tile_id == 1) {
 				base_index += 4;
 				continue;
 			}
@@ -313,13 +302,13 @@ void World::load_chunk_buffer(uint32_t chunk_world_x, uint32_t chunk_world_y, ui
 			Engine::Object::ObjectInfo* object_info = Engine::Object::ObjectManager::Instance().get_object_info(slot->tile_id);
 			Engine::Resource::Sprite& sprite = Engine::Resource::SpriteManager::Instance().get_sprite(object_info->sprites[0]);
 
-			if (object_info->objectType == Engine::Object::ObjectType::isBlock) {
+			if (object_info->objectType == Engine::Object::ObjectType::Block) {
 				vertices.add(Vertex2f(x, y,					sprite.U0, sprite.V0,						sprite.tex_array_id, sprite.tex_id),	base_index);
 				vertices.add(Vertex2f(x, y + 1.0f,			sprite.U0, sprite.V0 + sprite.H,			sprite.tex_array_id, sprite.tex_id),	base_index + 1);
 				vertices.add(Vertex2f(x + 1.0f, y + 1.0f,	sprite.U0 + sprite.W, sprite.V0 + sprite.H, sprite.tex_array_id, sprite.tex_id),	base_index + 2);
 				vertices.add(Vertex2f(x + 1.0f, y,			sprite.U0 + sprite.W, sprite.V0,			sprite.tex_array_id, sprite.tex_id),	base_index + 3);
 			}
-			else if (object_info->objectType == Engine::Object::ObjectType::isMultiBlock) {
+			else if (object_info->objectType == Engine::Object::ObjectType::MultiBlock) {
 				float x_size = static_cast<Engine::Object::MultiBlockInfo*>(object_info)->tiles_width;
 				float y_size = static_cast<Engine::Object::MultiBlockInfo*>(object_info)->tiles_height;
 				vertices.add(Vertex2f(x, y,						sprite.U0, sprite.V0,						sprite.tex_array_id, sprite.tex_id),	base_index);
@@ -410,72 +399,57 @@ void World::load_chunk_buffers(int x_move, int y_move) {
 	}
 }
 
-void World::process_LB_click() {
-	//uint16_t active_item_id = main_player_ptr->inventory.get_active_item_id();
-	uint16_t active_item_id = 0;
-	if (active_item_id == 0) return; //do nothing if player is holding nothing
-
-	Engine::Object::ObjectInfo* active_item_info = Engine::Object::ObjectManager::Instance().get_object_info(active_item_id);
-	switch (active_item_info->objectType) {
-	case Engine::Object::ObjectType::isBlock: {
-		bool success = place_tile(DeviceContext::mouse.world_x_pos, DeviceContext::mouse.world_y_pos, active_item_id);
-		//if (success) main_player_ptr->inventory.spend_active_item();
-		break;
-	}
-	case Engine::Object::ObjectType::isMultiBlock: {
-		bool success = place_tile(DeviceContext::mouse.world_x_pos, DeviceContext::mouse.world_y_pos, active_item_id);
-		//if (success) main_player_ptr->inventory.spend_active_item();
-		break;
-	}
-	case Engine::Object::ObjectType::isWeapon: {
-		if (active_item_info->_has_tag(Engine::Core::Tags::TAG_PICKAXE)) {
-			destroy_tile(DeviceContext::mouse.world_x_pos, DeviceContext::mouse.world_y_pos);
-		}
-		break;
-	}
-	case Engine::Object::ObjectType::isConsumable: {
-
-		break;
-	}
-	}
-}
-
-void World::process_RB_click() {
+void World::process_LMB_click() {
 	if (!world_slots ||
 		DeviceContext::mouse.world_x_pos < 0 ||
 		DeviceContext::mouse.world_y_pos < 0 ||
 		DeviceContext::mouse.world_x_pos >= width ||
 		DeviceContext::mouse.world_y_pos >= height) return;
-	
+
+	uint16_t active_item_id = Inventory::Instance().get_active_item_id();
+	if (active_item_id == 0) return; // no MLB usage when holding nothing
+	Game::ObjectAction::ObjectActionTable::Instance().use_object_callback(active_item_id, Game::ObjectAction::ObjectActionType::LMB_PRESS);
+}
+
+void World::process_RMB_click() {
+	if (!world_slots ||
+		DeviceContext::mouse.world_x_pos < 0 ||
+		DeviceContext::mouse.world_y_pos < 0 ||
+		DeviceContext::mouse.world_x_pos >= width ||
+		DeviceContext::mouse.world_y_pos >= height) return;
+
+	// first try interaction with world
+	if (try_world_object_interaction()) return;
+	// then try interaction with holded item
+	uint16_t active_item_id = Inventory::Instance().get_active_item_id();
+	if (active_item_id == 0) return; // no MLB usage when holding nothing
+	Game::ObjectAction::ObjectActionTable::Instance().use_object_callback(active_item_id, Game::ObjectAction::ObjectActionType::RMB_PRESS);
+}
+
+bool World::try_world_object_interaction() {
 	uint32_t slot_index = DeviceContext::mouse.world_y_pos * width + DeviceContext::mouse.world_x_pos;
 	WorldSlot* slot = &world_slots[slot_index];
 
-	if (slot->tile_id == 0) return; //no tile -> no interaction
+	if (slot->tile_id == 0) return false; //no tile -> no interaction
 
-	if (slot->tile_id == 1) { //complex object part -> get main part
+	if (slot->tile_id == 1) { //tile of Multiblock -> get main Multiblock tile
 		auto it = object_components.find(slot_index);
-		if (it == object_components.end()) return; //this shouldn't happen, but ok
+		if (it == object_components.end()) return false; //this shouldn't happen, but ok
 		Engine::Object::ObjectComponent* comp = it->second.get();
 		uint32_t main_part_x = static_cast<Engine::Object::MultiBlockTileComponent*>(comp)->column;
 		uint32_t main_part_y = static_cast<Engine::Object::MultiBlockTileComponent*>(comp)->line;
 		slot_index = main_part_y * width + main_part_x; //get main slot index
-		slot = &world_slots[slot_index]; //slot ptr now points on the main object part
+		slot = &world_slots[slot_index]; //slot ptr now points on the main part
 	}
 
 	Engine::Object::ObjectInfo* slot_info = Engine::Object::ObjectManager::Instance().get_object_info(slot->tile_id);
-	if (slot_info->objectType == Engine::Object::ObjectType::isMultiBlock) { //complex object -> can be interactable
-		if (slot_info->_has_tag(Engine::Core::Tags::TAG_CHEST)) {
-			//std::cout << "Interacted with chest" << std::endl;
-			//main_player_ptr->inventory.open_chest(static_cast<Engine::Object::ChestComponent*>(object_components[slot_index].get())->chest_slots);
-		}
-		else if (slot_info->_has_tag(Engine::Core::Tags::TAG_DOOR)) {
-			//std::cout << "Interacted with door" << std::endl;
-		}
+	// Only interaction with Block or Multiblock is available (but this should be by default, so this check may be unnecessary)
+	if (slot_info->objectType == Engine::Object::ObjectType::Block ||
+		slot_info->objectType == Engine::Object::ObjectType::MultiBlock
+	) {
+		return Game::ObjectAction::ObjectActionTable::Instance().use_object_callback(slot->tile_id, Game::ObjectAction::ObjectActionType::WORLD_RMB_INTERACTION);
 	}
-}
-
-void World::process_scrollwheel() {
-
+	return false;
 }
 
 bool World::place_tile(uint32_t world_x, uint32_t world_y, uint16_t tile_id) {
@@ -488,7 +462,7 @@ bool World::place_tile(uint32_t world_x, uint32_t world_y, uint16_t tile_id) {
 	WorldSlot& slot = world_slots[world_y * width + world_x];
 	if (slot.tile_id != 0) return false; //slot already has tile
 	Engine::Object::ObjectInfo* object_info = Engine::Object::ObjectManager::Instance().get_object_info(tile_id);
-	if (object_info->objectType == Engine::Object::ObjectType::isMultiBlock) {
+	if (object_info->objectType == Engine::Object::ObjectType::MultiBlock) {
 		int obj_width = static_cast<Engine::Object::MultiBlockInfo*>(object_info)->tiles_width;
 		int obj_height = static_cast<Engine::Object::MultiBlockInfo*>(object_info)->tiles_height;
 		if (world_x + static_cast<uint32_t>(obj_width) > width ||
@@ -539,13 +513,13 @@ bool World::place_tile(uint32_t world_x, uint32_t world_y, uint16_t tile_id) {
 
 		Engine::Resource::Sprite& sprite = Engine::Resource::SpriteManager::Instance().get_sprite(object_info->sprites[0]);
 
-		if (object_info->objectType == Engine::Object::ObjectType::isBlock) {
+		if (object_info->objectType == Engine::Object::ObjectType::Block) {
 			vertices.add(Vertex2f(world_x, world_y,					sprite.U0, sprite.V0,						sprite.tex_array_id, sprite.tex_id), tile_index);
 			vertices.add(Vertex2f(world_x, world_y + 1.0f,			sprite.U0, sprite.V0 + sprite.H,			sprite.tex_array_id, sprite.tex_id), tile_index + 1);
 			vertices.add(Vertex2f(world_x + 1.0f, world_y + 1.0f,	sprite.U0 + sprite.W, sprite.V0 + sprite.H, sprite.tex_array_id, sprite.tex_id), tile_index + 2);
 			vertices.add(Vertex2f(world_x + 1.0f, world_y,			sprite.U0 + sprite.W, sprite.V0,			sprite.tex_array_id, sprite.tex_id), tile_index + 3);
 		}
-		else if (object_info->objectType == Engine::Object::ObjectType::isMultiBlock) {
+		else if (object_info->objectType == Engine::Object::ObjectType::MultiBlock) {
 			float x_size = static_cast<Engine::Object::MultiBlockInfo*>(object_info)->tiles_width;
 			float y_size = static_cast<Engine::Object::MultiBlockInfo*>(object_info)->tiles_height;
 			vertices.add(Vertex2f(world_x, world_y,						sprite.U0, sprite.V0,						sprite.tex_array_id, sprite.tex_id),	tile_index);
@@ -583,7 +557,7 @@ bool World::destroy_tile(uint32_t world_x, uint32_t world_y) {
 	}
 
 	Engine::Object::ObjectInfo* slot_info = Engine::Object::ObjectManager::Instance().get_object_info(slot->tile_id);
-	if (slot_info->objectType == Engine::Object::ObjectType::isMultiBlock) {
+	if (slot_info->objectType == Engine::Object::ObjectType::MultiBlock) {
 		int obj_width = static_cast<Engine::Object::MultiBlockInfo*>(slot_info)->tiles_width;
 		int obj_height = static_cast<Engine::Object::MultiBlockInfo*>(slot_info)->tiles_height;
 		int max_x = world_x + obj_width;
@@ -621,5 +595,15 @@ bool World::destroy_tile(uint32_t world_x, uint32_t world_y) {
 		buffer.vb->update_data(vertices.data(), sizeof(Vertex2f) * vertices.size());
 		buffer.index_count -= 6;
 	}
+	return true;
+}
+
+bool World::place_wall(uint32_t world_x, uint32_t world_y, uint16_t wall_id) {
+
+	return true;
+}
+
+bool World::destroy_wall(uint32_t world_x, uint32_t world_y) {
+
 	return true;
 }

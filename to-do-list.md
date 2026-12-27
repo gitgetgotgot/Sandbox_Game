@@ -23,7 +23,7 @@
 	** update player flags in vector (each frame) and use sort (because binary search is used in crafting system), notify crafting system only if flags were added/removed
 	** collision with entities and world tiles
 
-** World (objects, destroy/place, lighting, background?)
+** World (lighting, background?)
 	** everything is clear here
 
 ** Entities (move, physics, spawn?, drop, sounds), also rework shaders and system init()
@@ -50,3 +50,4 @@
 # BUGS & PROBLEMS
 
 * after changing res to 4k and saving changes, height is not 2160p but 2130p
+* should add correct world loading for specific objects and their components!!!

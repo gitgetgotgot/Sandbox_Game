@@ -7,6 +7,7 @@
 #include "Core/GameUI/GameUIController.h"
 #include "Core/Player/Inventory.h"
 #include "Core/Player/ConsoleController.h"
+#include "Core/ObjectActions/ObjectActionTable.h"
 
 #include <Rendering/RHI/Renderer.h>
 #include <UI/UI_System.h>
@@ -132,6 +133,7 @@ bool GameEngine::init_main_resources() {
 
 	SettingsManager::Instance().load_settings();
 	ConsoleController::Instance().setup();
+	Game::ObjectAction::ObjectActionTable::Instance().setup_base_actions();
 
 	if (ok) ok = Engine::UI::UI_System::Instance().init();
 

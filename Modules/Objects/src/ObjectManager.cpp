@@ -15,7 +15,7 @@ void Engine::Object::ObjectManager::setup() {
 	//add Air/Nothing info with global_ID = 0
 	create_object_info<Engine::Object::ObjectInfo, Engine::Object::ObjectType::None>("Core:Air");
 	//add MultiBlockTile info with global_ID = 1
-	create_object_info<Engine::Object::ObjectInfo, Engine::Object::ObjectType::isMultiBlockTile>("Core:MultiBlockTile");
+	create_object_info<Engine::Object::ObjectInfo, Engine::Object::ObjectType::MultiBlockTile>("Core:MultiBlockTile");
 }
 
 void Engine::Object::ObjectManager::ClearData() {

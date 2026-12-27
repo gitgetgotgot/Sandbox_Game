@@ -7,5 +7,5 @@ namespace Engine::Object {
 		ArtifactInfo(ObjectType type) : ObjectInfo(type) {}
 	};
 
-	class ArtifactInfoFactory : public ObjectInfoFactory<ArtifactInfo, ObjectType::isArtifact> {};
+	class ArtifactInfoFactory : public ObjectInfoFactory<ArtifactInfo, ObjectType::Artifact> {};
 }

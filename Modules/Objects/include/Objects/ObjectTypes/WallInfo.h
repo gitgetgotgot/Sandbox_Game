@@ -9,5 +9,5 @@ namespace Engine::Object {
 		float toughness = 1.0f;
 	};
 
-	class WallInfoFactory : public ObjectInfoFactory<WallInfo, ObjectType::isWall> {};
+	class WallInfoFactory : public ObjectInfoFactory<WallInfo, ObjectType::Wall> {};
 }

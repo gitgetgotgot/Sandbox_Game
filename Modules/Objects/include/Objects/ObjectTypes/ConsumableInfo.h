@@ -7,5 +7,5 @@ namespace Engine::Object {
 		ConsumableInfo(ObjectType type) : ObjectInfo(type) {}
 	};
 
-	class ConsumableInfoFactory : public ObjectInfoFactory<ConsumableInfo, ObjectType::isConsumable> {};
+	class ConsumableInfoFactory : public ObjectInfoFactory<ConsumableInfo, ObjectType::Consumable> {};
 }

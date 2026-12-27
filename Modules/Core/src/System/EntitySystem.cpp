@@ -123,7 +123,7 @@ void Engine::Core::EntitySystem::update() {
 						Engine::Object::ObjectInfo* obj_info_ptr = Engine::Object::ObjectManager::Instance().get_object_info(slot->tile_id);
 
 						//get main part or complex object
-						if (obj_info_ptr->objectType == Engine::Object::ObjectType::isMultiBlockTile) {
+						if (obj_info_ptr->objectType == Engine::Object::ObjectType::MultiBlockTile) {
 							Engine::Object::ObjectComponent* comp = obj_comps_ptr->find(slot_index)->second.get();
 							uint16_t main_slot_x = static_cast<Engine::Object::MultiBlockTileComponent*>(comp)->column;
 							uint16_t main_slot_y = static_cast<Engine::Object::MultiBlockTileComponent*>(comp)->line;
@@ -133,8 +133,8 @@ void Engine::Core::EntitySystem::update() {
 						}
 
 						//this shouldn't happen, as world slots logically have only these types, air is skipped at the beginning, but i'll leave it for now
-						if (obj_info_ptr->objectType != Engine::Object::ObjectType::isBlock &&
-							obj_info_ptr->objectType != Engine::Object::ObjectType::isMultiBlock) continue;
+						if (obj_info_ptr->objectType != Engine::Object::ObjectType::Block &&
+							obj_info_ptr->objectType != Engine::Object::ObjectType::MultiBlock) continue;
 
 						if (static_cast<Engine::Object::BlockInfo*>(obj_info_ptr)->platform_collision &&
 							physx.linear_velocity.y <= 0.0f

@@ -11,5 +11,5 @@ namespace Engine::Object {
 		bool platform_collision = false; //object behaves like a platform with only one direction collision
 	};
 
-	class BlockInfoFactory : public ObjectInfoFactory<BlockInfo, ObjectType::isBlock> {};
+	class BlockInfoFactory : public ObjectInfoFactory<BlockInfo, ObjectType::Block> {};
 }

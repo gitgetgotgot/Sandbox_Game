@@ -10,5 +10,5 @@ namespace Engine::Object {
 		uint32_t damage;
 	};
 
-	class AmmoInfoFactory : public ObjectInfoFactory<AmmoInfo, ObjectType::isAmmo> {};
+	class AmmoInfoFactory : public ObjectInfoFactory<AmmoInfo, ObjectType::Ammo> {};
 }

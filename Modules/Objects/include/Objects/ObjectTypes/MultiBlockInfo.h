@@ -12,5 +12,5 @@ namespace Engine::Object {
 		bool platform_collision = false; //object behaves like a platform with only one direction collision
 	};
 
-	class MultiBlockInfoFactory : public ObjectInfoFactory<MultiBlockInfo, ObjectType::isMultiBlock> {};
+	class MultiBlockInfoFactory : public ObjectInfoFactory<MultiBlockInfo, ObjectType::MultiBlock> {};
 }

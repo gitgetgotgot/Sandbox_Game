@@ -7,5 +7,5 @@ namespace Engine::Object {
 		ItemInfo(ObjectType type) : ObjectInfo(type) {}
 	};
 
-	class ItemInfoFactory : public ObjectInfoFactory<ItemInfo, ObjectType::isItem> {};
+	class ItemInfoFactory : public ObjectInfoFactory<ItemInfo, ObjectType::Item> {};
 }
