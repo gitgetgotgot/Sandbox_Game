@@ -4,11 +4,11 @@ layout (location = 1) in vec2 a_TexUV;
 layout (location = 2) in uint a_TexArrayID;
 layout (location = 3) in uint a_TexID;
 
-layout(std140, binding = 2) uniform UB {
+layout(std140, binding = 2) uniform World_UB {
 	mat4 u_ViewMatrix;
 	mat4 u_ProjectionMatrix;
 	ivec2 u_WorldSize;
-	float u_DayRatio;
+	float u_GlobalLightValue;
 };
 
 layout (location = 0) out vec2 v_GlobalPos;

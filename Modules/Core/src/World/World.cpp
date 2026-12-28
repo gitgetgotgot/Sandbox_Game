@@ -45,15 +45,30 @@ void World::init_render_buffers() {
 		ext = ".spv";
 	}
 
+	// WORLD UB
+	world_ub = EG::Renderer::instance->create_UniformBuffer(ec);
+	world_ub->set_data(&ub_data, sizeof(World_UB_Data), EG::UniformBuffer::USAGE_DYNAMIC);
+
+	main_camera.zoom = MIN_ZOOM;
+	main_camera.set_ortho_projection(-DeviceContext::display.ratio, DeviceContext::display.ratio, -1.0f, 1.0f);
+
+	ub_data.global_light_value = 1.0f; //1 for now;
+	ub_data.world_size = { width, height };
+	ub_data.viewMatrix = main_camera.viewMatrix;
+	ub_data.projectionMatrix = main_camera.projectionMatrix;
+
+	world_ub->update_data(&ub_data, sizeof(World_UB_Data));
+
+	// WORLD PIPELINE
 	std::filesystem::path vertex_shader_path = std::format("{}/World/world_sprites.vert{}", base_path, ext);
 	std::filesystem::path fragment_shader_path = std::format("{}/World/world_sprites.frag{}", base_path, ext);
-	shader = EG::Renderer::instance->create_ShaderHandle(vertex_shader_path, fragment_shader_path, ec);
+	world_pipeline.shader = EG::Renderer::instance->create_ShaderHandle(vertex_shader_path, fragment_shader_path, ec);
 	if (ec) {
 		Engine::Util::Logger::Log("Failed to create World shader handle: " + ec.message());
 		return;
 	}
 
-	ib = EG::Renderer::instance->create_IndexBuffer(ec);
+	world_ib = EG::Renderer::instance->create_IndexBuffer(ec);
 	uint32_t* sprite_index_buffer = new uint32_t[MAX_INDEX_AMOUNT];
 	for (int i = 0; i < MAX_SQUARES; i++) {
 		sprite_index_buffer[i * 6] = sprite_index_buffer[i * 6 + 3] = i * 4;
@@ -61,14 +76,14 @@ void World::init_render_buffers() {
 		sprite_index_buffer[i * 6 + 1] = sprite_index_buffer[i * 6 + 2] - 1;
 		sprite_index_buffer[i * 6 + 5] = sprite_index_buffer[i * 6 + 2] + 1;
 	}
-	ib->set_data(sprite_index_buffer, MAX_INDEX_AMOUNT * sizeof(uint32_t), EG::IndexBuffer::USAGE_STATIC);
+	world_ib->set_data(sprite_index_buffer, MAX_INDEX_AMOUNT * sizeof(uint32_t), EG::IndexBuffer::USAGE_STATIC);
 	delete[] sprite_index_buffer;
 
-	vl = EG::Renderer::instance->create_VertexLayout(ec);
-	vl->add_attribute(0, EG::VertexAttributeType::FLOAT_VEC2, sizeof(Vertex2f), offsetof(Vertex2f, pos));
-	vl->add_attribute(1, EG::VertexAttributeType::FLOAT_VEC2, sizeof(Vertex2f), offsetof(Vertex2f, UV));
-	vl->add_attribute(2, EG::VertexAttributeType::UINT, sizeof(Vertex2f), offsetof(Vertex2f, tex_array_id));
-	vl->add_attribute(3, EG::VertexAttributeType::UINT, sizeof(Vertex2f), offsetof(Vertex2f, tex_id));
+	world_pipeline.vl = EG::Renderer::instance->create_VertexLayout(ec);
+	world_pipeline.vl->add_attribute(0, EG::VertexAttributeType::FLOAT_VEC2, sizeof(Vertex2f), offsetof(Vertex2f, pos));
+	world_pipeline.vl->add_attribute(1, EG::VertexAttributeType::FLOAT_VEC2, sizeof(Vertex2f), offsetof(Vertex2f, UV));
+	world_pipeline.vl->add_attribute(2, EG::VertexAttributeType::UINT, sizeof(Vertex2f), offsetof(Vertex2f, tex_array_id));
+	world_pipeline.vl->add_attribute(3, EG::VertexAttributeType::UINT, sizeof(Vertex2f), offsetof(Vertex2f, tex_id));
 
 	for (auto& buf : render_buffers) {
 		buf = new ChunkRenderBuffer;
@@ -77,30 +92,34 @@ void World::init_render_buffers() {
 		buf->vb->set_data(nullptr, MAX_VERTEX_AMOUNT * sizeof(Vertex2f), EG::VertexBuffer::USAGE_DYNAMIC);
 	}
 
-	ub = EG::Renderer::instance->create_UniformBuffer(ec);
-	ub->set_data(&ub_data, sizeof(World_UB_Data), EG::UniformBuffer::USAGE_DYNAMIC);
-
-	pipeline = EG::Renderer::instance->create_Pipeline(ec);
-	pipeline->init(
-		*shader, *vl,
+	world_pipeline.pipeline = EG::Renderer::instance->create_Pipeline(ec);
+	world_pipeline.pipeline->init(
+		*world_pipeline.shader, *world_pipeline.vl,
 		EG::Pipeline::PipelinePrimitives::Triangle, EG::Pipeline::PipelineScissor::Dynamic,
 		EG::Pipeline::PipelineViewport::Dynamic, EG::Pipeline::PipelineBlendMode::Alpha,
 		EG::Pipeline::PipelineDepthMode::None, EG::Pipeline::PipelineCullMode::None, ec
 	);
 
-	Engine::Resource::TextureArrayManager::Instance().bind_samplers_to_pipeline(*pipeline);
-	pipeline->bind_uniform_buffer(*ub, 2);
+	Engine::Resource::TextureArrayManager::Instance().bind_samplers_to_pipeline(*world_pipeline.pipeline);
+	world_pipeline.pipeline->bind_uniform_buffer(*world_ub, 2);
 
-	//camera base options
-	main_camera.zoom = MIN_ZOOM;
-	main_camera.set_ortho_projection(-DeviceContext::display.ratio, DeviceContext::display.ratio, -1.0f, 1.0f);
-
-	ub_data.day_ratio = 1.0f; //1 for now;
-	ub_data.world_size = { width, height };
-	ub_data.viewMatrix = main_camera.viewMatrix;
-	ub_data.projectionMatrix = main_camera.projectionMatrix;
-
-	ub->update_data(&ub_data, sizeof(World_UB_Data));
+	// SKY PIPELINE
+	vertex_shader_path = std::format("{}/World/sky.vert{}", base_path, ext);
+	fragment_shader_path = std::format("{}/World/sky.frag{}", base_path, ext);
+	sky_pipeline.shader = EG::Renderer::instance->create_ShaderHandle(vertex_shader_path, fragment_shader_path, ec);
+	if (ec) {
+		Engine::Util::Logger::Log("Failed to create World Sky shader handle: " + ec.message());
+		return;
+	}
+	sky_pipeline.vl = EG::Renderer::instance->create_VertexLayout(ec);
+	sky_pipeline.pipeline = EG::Renderer::instance->create_Pipeline(ec);
+	sky_pipeline.pipeline->init(
+		*sky_pipeline.shader, *sky_pipeline.vl,
+		EG::Pipeline::PipelinePrimitives::Triangle, EG::Pipeline::PipelineScissor::Dynamic,
+		EG::Pipeline::PipelineViewport::Dynamic, EG::Pipeline::PipelineBlendMode::Alpha,
+		EG::Pipeline::PipelineDepthMode::None, EG::Pipeline::PipelineCullMode::None, ec
+	);
+	world_pipeline.pipeline->bind_uniform_buffer(*world_ub, 2);
 }
 
 void World::init_tiles_buffer() {
@@ -125,14 +144,22 @@ void World::init_chunk_buffers() {
 }
 
 void World::uninit() {
-	pipeline.reset();
-	shader.reset();
-	vl.reset();
-	ub.reset();
-	ib.reset();
+	world_pipeline.pipeline.reset();
+	world_pipeline.shader.reset();
+	world_pipeline.vl.reset();
+	world_ub.reset();
+	world_ib.reset();
 	for (uint32_t i = 0; i < RENDERABLE_CHUNKS_SIZE; ++i) {
 		render_buffers[i]->vb.reset();
 	}
+
+	sky_pipeline.pipeline.reset();
+	sky_pipeline.shader.reset();
+	sky_pipeline.vl.reset();
+
+	ambient_pipeline.pipeline.reset();
+	ambient_pipeline.shader.reset();
+	ambient_pipeline.vl.reset();
 }
 
 void World::update() {
@@ -175,7 +202,7 @@ void World::update() {
 
 		//update sprites ubo
 		ub_data.viewMatrix = main_camera.viewMatrix;
-		ub->update_data(&ub_data, sizeof(World_UB_Data));
+		world_ub->update_data(&ub_data, sizeof(World_UB_Data));
 	}
 
 	DeviceContext::mouse.world_x_pos = int(DeviceContext::mouse.ortho_x_pos * main_camera.zoom + main_camera.pos.x);
@@ -194,6 +221,15 @@ void World::update() {
 }
 
 void World::render(Engine::Graphics::Renderer* renderer) {
+	// 1. Render SKY
+	renderer->bind_pipeline(*sky_pipeline.pipeline);
+
+
+	// 2. Render Sun / Moon
+
+	// 3. Render Clouds
+
+	// 4. Render Tiles
 	int central_chunk_buf_x = last_chunk_x - current_buffer_x_min;
 	int central_chunk_buf_y = last_chunk_y - current_buffer_y_min;
 	int render_min_x = central_chunk_buf_x - 1;
@@ -205,13 +241,17 @@ void World::render(Engine::Graphics::Renderer* renderer) {
 	int render_max_y = central_chunk_buf_y + 1;
 	if (render_max_y > 3) render_max_y = 3;
 
-	renderer->bind_pipeline(*pipeline);
+	renderer->bind_pipeline(*world_pipeline.pipeline);
 	for (int x = render_min_x; x <= render_max_x; x++) {
 		for (int y = render_min_y; y <= render_max_y; y++) {
 			ChunkRenderBuffer& buf = *render_buffers[x * 4 + y];
-			renderer->renderIndexedData(*buf.vb, *ib, 0, buf.index_count);
+			renderer->renderIndexedData(*buf.vb, *world_ib, 0, buf.index_count);
 		}
 	}
+
+	// 5. Render Entities
+
+	// 6. Render Particles
 
 	//CoreEntity::EntitySystem::Instance().render(renderer);
 }

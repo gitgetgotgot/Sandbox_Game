@@ -26,62 +26,6 @@ void Engine::Util::TimeManager::update() {
 	deltaTime *= deltaTimeScale;
 }
 
-void Engine::Util::TimeManager::update_world_time() {
-	//check if day/night ended
-	if (cycle_time >= dayTime) {
-		cycle_time = 0.0;
-		isDay = !isDay;
-	}
-	//check if it's starting of day/night
-	if (cycle_time <= dayTime * 0.1) {
-		if (isDay) {
-			day_ratio = 0.5 * (1 + cycle_time / (dayTime * 0.1));
-		}
-		else {
-			day_ratio = 0.5 * (1 - cycle_time / (dayTime * 0.1));
-		}
-		skyColor = nightColor * (1.0f - day_ratio) + dayColor * day_ratio;
-	}
-	//check if it's ending of day/night
-	else if (cycle_time >= dayTime * 0.9) {
-		if (isDay) {
-			day_ratio = 0.5 * (1 + (dayTime - cycle_time) / (dayTime * 0.1));
-		}
-		else {
-			day_ratio = 0.5 * (1 - (dayTime - cycle_time) / (dayTime * 0.1));
-		}
-		skyColor = nightColor * (1.0f - day_ratio) + dayColor * day_ratio;
-	}
-	//if it's a day/night time
-	else {
-		if (isDay) {
-			day_ratio = 1.0;
-			skyColor = dayColor;
-		}
-		else {
-			day_ratio = 0.0;
-			skyColor = nightColor;
-		}
-	}
-	cycle_time += deltaTime;
-}
-
-float Engine::Util::TimeManager::get_rainbow_time() {
-	return rainbow_color_time;
-}
-
-float Engine::Util::TimeManager::get_global_light_value() {
-	return day_ratio;
-}
-
-int Engine::Util::TimeManager::get_current_FPS() {
+int Engine::Util::TimeManager::get_current_FPS() const {
 	return current_FPS;
-}
-
-glm::vec3& Engine::Util::TimeManager::get_sky_color() {
-	return skyColor;
-}
-
-void Engine::Util::TimeManager::toggle_dayTime() {
-	isDay = !isDay;
 }

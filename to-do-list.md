@@ -42,10 +42,19 @@
 
 # descriptor bindings (should be unique in shader (0, 1, 2, ..., but no 0 two times, etc.)):
 
-	UI: sampler2DArray array = 0 (in 2 shader pairs),
-		UB = 1 (in 3 shader pairs).
-	World: sampler2dArray = 0 in 1 shader pair,
-		UB = 2 in 1 shader pair
+	UI:
+		1) sampler2DArray = 0 (in 2 shader pairs),
+		2) UI_UB = 1 (in 3 shader pairs).
+	World:
+		1) sampler2dArray = 0 (in 1 shader pair),
+		2) World_UB = 2 (in 1 shader pair)
+	Entities:
+		1) sampler2dArray = 0 (in 1 shader pair),
+		2) SSBO = 1 (in 1 shader pair) [conflict with UI_UB in set 0]
+		2) World_UB = 2 (in 1 shader pair)
+	Ambient:
+		1) sampler2dArray = 0 (in 1 shader pair),
+		3) World_UB = 2 (in 1 shader pair)
 
 # BUGS & PROBLEMS
 
