@@ -10,11 +10,11 @@ layout(std430, binding = 1) buffer SpriteLightsSSBO {
     ShaderLightingInfo lightMap[];
 };
 
-layout(std140, binding = 2) uniform World_UB {
+layout(std140, binding = 2) uniform UB {
 	mat4 u_ViewMatrix;
 	mat4 u_ProjectionMatrix;
 	ivec2 u_WorldSize;
-	float u_GlobalLightValue;
+	float u_DayRatio;
 };
 
 layout (binding = 0) uniform sampler2DArray u_textures[9];
@@ -85,8 +85,8 @@ void main() {
     vec3 color = texColor.rgb;
     float alpha = texColor.a;
 
-    float global_light_level = u_GlobalLightValue;
-    float source_light_level = u_GlobalLightValue;
+    float global_light_level = u_DayRatio;
+    float source_light_level = u_DayRatio;
     if (global_light_level < 0.02) global_light_level = 0.02;
     if (int(v_GlobalPos.y) < u_WorldSize.y * 0.68) {
         global_light_level = 0.0;

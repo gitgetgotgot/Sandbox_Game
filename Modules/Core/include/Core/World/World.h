@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/World/WorldData.h"
+#include "Core/World/WorldRenderData.h"
 #include <Rendering/RHI/Renderer.h>
 #include <Objects/ObjectComponents.h>
 #include <Utility/SparseSet.h>
@@ -36,7 +37,6 @@ public:
 class World {
 	static constexpr uint8_t RENDERABLE_CHUNKS_SIZE = 16U;
 	friend class WorldManager;
-	static constexpr uint32_t CHUNK_SIZE = 64;
 public:
 	struct WorldOptions {
 		enum WorldSize : uint8_t { SMALL, MEDIUM, LARGE, LARGE_PLUS_PLUS };
@@ -78,17 +78,11 @@ private:
 	int MAX_CHUNK_X = 0, MAX_CHUNK_Y = 0;
 	World_UB_Data ub_data;
 
-	struct RenderPipeline {
-		std::unique_ptr<Engine::Graphics::Pipeline> pipeline;
-		std::unique_ptr<Engine::Graphics::ShaderHandle> shader;
-		std::unique_ptr<Engine::Graphics::VertexLayout> vl;
-	};
-
-	RenderPipeline world_pipeline;
-	std::unique_ptr<Engine::Graphics::UniformBuffer> world_ub;
-	std::unique_ptr<Engine::Graphics::IndexBuffer> world_ib;
-	RenderPipeline ambient_pipeline;
-	RenderPipeline sky_pipeline;
+	std::unique_ptr<Engine::Graphics::Pipeline> pipeline;
+	std::unique_ptr<Engine::Graphics::ShaderHandle> shader;
+	std::unique_ptr<Engine::Graphics::VertexLayout> vl;
+	std::unique_ptr<Engine::Graphics::UniformBuffer> ub;
+	std::unique_ptr<Engine::Graphics::IndexBuffer> ib;
 
 	//std::unique_ptr<SSBO> spriteLightMapSSBO;
 	//ShaderLightingInfo* lightMap_data = nullptr;
