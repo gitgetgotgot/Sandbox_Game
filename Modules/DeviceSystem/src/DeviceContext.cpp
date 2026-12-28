@@ -24,7 +24,6 @@
 #endif
 
 #include <Utility/Logger.h>
-#include <Base/EngineError.h>
 #include <glad/gl.h>
 #include <format>
 #include <chrono>
@@ -174,8 +173,6 @@ bool DeviceContext::init_renderer() {
     else if (DeviceContext::graphics_API == DeviceContext::GraphicsAPI::DIRECTX) {
 #if defined(ENGINE_PLATFORM_WINDOWS)
         renderer = std::make_unique<Engine::Graphics::D3D12_Renderer>(directX_init_data.window_handle, ec);
-#else
-        ec = Engine::Errors::EngineError::D3D12_NOT_SUPPORTED;
 #endif
     }
     if (ec) {

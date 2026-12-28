@@ -42,10 +42,7 @@ namespace Engine::Errors {
 
         VulkanTexImageCreateError,
         VulkanTexImageViewCreateError,
-        VulkanTexSamplerCreateError,
-
-        //D3D12 errors
-        D3D12_NOT_SUPPORTED
+        VulkanTexSamplerCreateError
     };
 
     class EngineErrorCategory : public std::error_category {
@@ -103,10 +100,6 @@ namespace Engine::Errors {
                 return "Failed to create Vulkan image view for texture";
             case EngineError::VulkanTexSamplerCreateError:
                 return "Failed to create Vulkan sampler for texture";
-
-            case EngineError::D3D12_NOT_SUPPORTED:
-                return "D3D12 Not supported";
-
             default:
                 return "Unknown engine error";
             }
