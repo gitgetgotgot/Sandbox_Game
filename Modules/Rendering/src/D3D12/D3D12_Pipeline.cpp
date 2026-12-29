@@ -91,7 +91,7 @@ void Engine::Graphics::D3D12_Pipeline::bind_storage_buffer(StorageBuffer&, uint3
 void Engine::Graphics::D3D12_Pipeline::bind_sampler_2D(Texture& tex, uint32_t, uint32_t) const {
 	const_cast<D3D12_Pipeline&>(*this).texture = &tex;
 }
-void Engine::Graphics::D3D12_Pipeline::bind_sampler_2D_array(TextureArray& tex_arr, uint32_t, uint32_t) const {
+void Engine::Graphics::D3D12_Pipeline::bind_sampler_2D_array(TextureArray& tex_arr, uint32_t binding, uint32_t index, uint32_t set) const {
 	const_cast<D3D12_Pipeline&>(*this).texture_array = &tex_arr;
 }
 void Engine::Graphics::D3D12_Pipeline::add_push_constant(const char*, PushConstantType type) {

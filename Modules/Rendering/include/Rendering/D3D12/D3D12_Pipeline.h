@@ -17,7 +17,7 @@ public:
 	void bind_uniform_buffer(UniformBuffer& ub, uint32_t binding = 0, uint32_t set = 0) const override;
 	void bind_storage_buffer(StorageBuffer& sb, uint32_t binding = 0, uint32_t set = 0) const override;
 	void bind_sampler_2D(Texture& tex, uint32_t binding = 0, uint32_t set = 0) const override;
-	void bind_sampler_2D_array(TextureArray& tex_arr, uint32_t binding = 0, uint32_t set = 0) const override;
+	void bind_sampler_2D_array(TextureArray& tex_arr, uint32_t binding = 0, uint32_t index = 0, uint32_t set = 0) const override;
 	void add_push_constant(const char* name, PushConstantType type) override;
 	void bind(ID3D12GraphicsCommandList& command_list) const;
 	void set_push_constant(ID3D12GraphicsCommandList& command_list, const void* data) const;

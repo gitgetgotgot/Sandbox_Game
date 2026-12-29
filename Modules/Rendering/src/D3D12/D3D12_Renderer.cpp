@@ -22,27 +22,36 @@ Engine::Graphics::D3D12_Renderer::D3D12_Renderer(HWND hwnd, std::error_code& ec)
 		return;
 	}
 
+	UINT dxgi_factory_flags = 0;
 #if defined(_DEBUG)
 	Microsoft::WRL::ComPtr<ID3D12Debug> debug;
 	if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debug)))) {
 		debug->EnableDebugLayer();
+		dxgi_factory_flags |= DXGI_CREATE_FACTORY_DEBUG;
 	}
 #endif
 
-	Microsoft::WRL::ComPtr<IDXGIFactory4> factory;
-	HRESULT hr = CreateDXGIFactory2(0, IID_PPV_ARGS(&factory));
+	Microsoft::WRL::ComPtr<IDXGIFactory6> factory;
+	HRESULT hr = CreateDXGIFactory2(dxgi_factory_flags, IID_PPV_ARGS(&factory));
 	if (FAILED(hr)) { set_hresult_error(ec, hr); return; }
 
 	Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
-	for (UINT i = 0;
-		factory->EnumAdapterByGpuPreference(i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
-			IID_PPV_ARGS(&adapter)) != DXGI_ERROR_NOT_FOUND; ++i) {
+	for (UINT i = 0; ; ++i) {
+		adapter.Reset();
+		hr = factory->EnumAdapterByGpuPreference(
+			i,
+			DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
+			IID_PPV_ARGS(&adapter));
+		if (hr == DXGI_ERROR_NOT_FOUND) break;
+		if (FAILED(hr)) { set_hresult_error(ec, hr); return; }
+
 		DXGI_ADAPTER_DESC1 desc{};
-		adapter->GetDesc1(&desc);
+		if (FAILED(adapter->GetDesc1(&desc))) continue;
 		if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) continue;
+
 		hr = D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device));
 		if (SUCCEEDED(hr)) break;
-		adapter.Reset();
+		device.Reset();
 	}
 	if (!device) {
 		ec = std::make_error_code(std::errc::no_such_device);
@@ -280,14 +289,14 @@ void Engine::Graphics::D3D12_Renderer::set_scissor_rect(uint32_t x, uint32_t y, 
 
 void Engine::Graphics::D3D12_Renderer::bind_pipeline(const Pipeline& p) {
 	const auto& dx_pipeline = static_cast<const D3D12_Pipeline&>(p);
-	dx_pipeline.bind(*command_list);
+	dx_pipeline.bind(*command_list.Get());
 	current_pipeline = &p;
 }
 
 void Engine::Graphics::D3D12_Renderer::bind_pipeline_push_constant(const Pipeline& p, const void* data) {
 	if (!data) return;
 	const auto& dx_pipeline = static_cast<const D3D12_Pipeline&>(p);
-	dx_pipeline.set_push_constant(*command_list, data);
+	dx_pipeline.set_push_constant(*command_list.Get(), data);
 }
 
 std::unique_ptr<Engine::Graphics::ShaderHandle> Engine::Graphics::D3D12_Renderer::create_ShaderHandle(
@@ -327,8 +336,10 @@ void Engine::Graphics::D3D12_Renderer::renderIndexedData(
 	uint32_t indexCount, uint32_t baseIndex) {
 	const auto& dx_vb = static_cast<const D3D12_VertexBuffer&>(vb);
 	const auto& dx_ib = static_cast<const D3D12_IndexBuffer&>(ib);
-	command_list->IASetVertexBuffers(0, 1, &dx_vb.get_view(vb_offset));
-	command_list->IASetIndexBuffer(&dx_ib.get_view());
+	const auto vb_view = dx_vb.get_view(vb_offset);
+	const auto ib_view = dx_ib.get_view();
+	command_list->IASetVertexBuffers(0, 1, &vb_view);
+	command_list->IASetIndexBuffer(&ib_view);
 	command_list->DrawIndexedInstanced(indexCount, 1, baseIndex, 0, 0);
 }
 
@@ -337,7 +348,9 @@ void Engine::Graphics::D3D12_Renderer::renderInstancedData(
 	uint32_t instanceCount, uint32_t baseInstance) {
 	const auto& dx_vb = static_cast<const D3D12_VertexBuffer&>(vb);
 	const auto& dx_ib = static_cast<const D3D12_IndexBuffer&>(ib);
-	command_list->IASetVertexBuffers(0, 1, &dx_vb.get_view());
-	command_list->IASetIndexBuffer(&dx_ib.get_view());
+	const auto vb_view = dx_vb.get_view();
+	const auto ib_view = dx_ib.get_view();
+	command_list->IASetVertexBuffers(0, 1, &vb_view);
+	command_list->IASetIndexBuffer(&ib_view);
 	command_list->DrawIndexedInstanced(indexCount, instanceCount, 0, 0, baseInstance);
 }

@@ -45,8 +45,7 @@ void Engine::Graphics::D3D12_TextureArray::add_2D_texture(
 	void* mapped = nullptr;
 	if (SUCCEEDED(resource->Map(0, nullptr, &mapped))) {
 		const size_t slice = static_cast<size_t>(width) * height * 4;
-		std::memcpy(static_cast<unsigned char*>(mapped) + slice * current_size, img_buf,
-			std::min(slice, static_cast<size_t>(w) * h * 4));
+		std::memcpy(static_cast<unsigned char*>(mapped) + slice * current_size, img_buf, std::min<const size_t>(slice, static_cast<const size_t>(w * h * 4)));
 		resource->Unmap(0, nullptr);
 		++current_size;
 	}
